@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rosa, Luna, Sol, Sistema Solar Detallado, Mar y Carta a la Luz de la Llama</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #0e1933 0%, #050812 65%, #020308 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f3f6ff;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .audio-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 12;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(11, 18, 34, 0.78);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #e0f2fe;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .audio-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: rgba(11, 18, 34, 0.78);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      color: #dbeafe;
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      backdrop-filter: blur(10px);
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+      z-index: 5;
+    }
+
+    .hint.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(8px);
+    }
+
+    .btn-action {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(13, 21, 38, 0.85);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 20px rgba(250, 204, 21, 0.16);
+      opacity: 0;
+      visibility: hidden;
+      cursor: pointer;
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+      z-index: 8;
+    }
+
+    .btn-action.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .btn-action:active {
+      transform: translateX(-50%) scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <button class="audio-btn" id="audioBtn" type="button">🔊 Música</button>
+
+  <div class="hint" id="hint">Toca la flor para transformarla</div>
+  <button class="btn-action" id="actionBtn" type="button">Zoom a Sol y Tierra</button>
+
+  <script>
+    (function () {
+      const COLDPLAY_FILE = "Coldplay_-_Sparks_(mp3.pm).mp3";
+
+      const SEA_TAP_MESSAGES = [
+        "aún te amo",
+        "claro que sigues siendo tu",
+        "claro que te esperaré",
+        "no importa si son años o más",
+        "eres tu a quien quiero",
+        "hago todo como si aún fuera para ti"
+      ];
+
+      const LETTER_PARAGRAPHS = [
+        "Holaaaaaa, soy yo otra vez supongo que haré esto más veces, es evidente que soy muy terco o quizás no se, no se cómo callar mi mente cuando empieza una y otra vez a golpear el mismo clavo analizó todo últimamente sin dejar un detalle suelto al aire, a veces siento que es mi condena, ser tan conciente de todo me he dado cuenta, que aún que trate de conocer a más gente o salga con cualquier otra persona, siempre llego a la misma conclusión, hago todo como si fuera para ti, cada detalle, cada gesto pienso lo que voy a hacer y justo antes de hacerlo eres tu quien está ahí, no me nace ser así con más nadie, no hay motivación en más nadie, es sorprendente la cantidad de veces que hago algo y digo si ella estuviera aquí, si ella me viera, si ella....",
+        "Creo que estoy parando el loco\nLo siento te extraño mucho, aún lo significas todo para mi, eres mi fuerza en un mal día aún, cuando llueve y tengo un paraguas recuerdo aquel momento cuando compartimos el mismo paraguas, aún tengo todas tus cartas, aún las suelo leer a diario, aún suelo derramar algunas lágrimas sobre ellas, aún suelo ver algunas fotos tuyas y recordar lo todo es evidente que soy un nostálgico compulsivo, quizás o solamente eres una de las mejores cosas que me ha pasado en la vida que también es lo más probable.",
+        "Aún tengo muy presente el tono de tu voz, el de tus risas también, el tamaño de tus manos, lo delicadas que se ven, la fuerza que tienes en los brazos, realmente eres fuerte eh tu pequeña nariz, el lunar cerca de tu nariz tus cachetes en fin tantas cosas, estoy seguro que me sentiré de igual manera en mucho más tiempo y también creo que esto se está alargando en fin.\nAún te amo no sé cómo terminar de escribir esto. Tampoco sé cómo dejar de quererte.\n\nSupongo que no deseo dejar de hacer ni una ni la otra cosa..."
+      ];
+
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const hint = document.getElementById("hint");
+      const actionBtn = document.getElementById("actionBtn");
+      const audioBtn = document.getElementById("audioBtn");
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let startTime = performance.now();
+      let flowerBounds = { cx: 0, cy: 0, radius: 130 };
+      let seaMoonBounds = { cx: 0, cy: 0, radius: 90 };
+      let coupleBounds = { cx: 0, cy: 0, w: 220, h: 240, active: false };
+
+      let phase = "flower";
+      let phaseStart = 0;
+      let disintegratingChars = [];
+
+      const coldplayMusic = new Audio(encodeURI(COLDPLAY_FILE));
+      coldplayMusic.loop = true;
+      coldplayMusic.volume = 0.78;
+      coldplayMusic.preload = "auto";
+
+      let mp3Available = true;
+      coldplayMusic.addEventListener("error", () => {
+        mp3Available = false;
+      });
+
+      let fallbackCtx = null;
+      let fallbackGain = null;
+      let fallbackTimer = null;
+      let fallbackRunning = false;
+      let musicMuted = false;
+
+      function ensureAudioContextUnlocked() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!fallbackCtx) {
+          fallbackCtx = new AudioCtx();
+          fallbackGain = fallbackCtx.createGain();
+          fallbackGain.gain.value = 0.55;
+          fallbackGain.connect(fallbackCtx.destination);
+        }
+        if (fallbackCtx.state === "suspended") {
+          fallbackCtx.resume().catch(() => {});
+        }
+        return fallbackCtx;
+      }
+
+      function startFallbackMelody() {
+        if (musicMuted) return;
+        const audioContext = ensureAudioContextUnlocked();
+        if (!audioContext) return;
+
+        if (fallbackRunning) return;
+        fallbackRunning = true;
+
+        const chordNotes = [261.63, 329.63, 392.0, 293.66, 349.23, 440.0, 246.94, 329.63];
+        let idx = 0;
+
+        const playNote = () => {
+          if (!fallbackRunning || musicMuted || !fallbackCtx) return;
+          if (fallbackCtx.state === "suspended") {
+            fallbackCtx.resume().catch(() => {});
+          }
+          const now = fallbackCtx.currentTime;
+          const osc = fallbackCtx.createOscillator();
+          const env = fallbackCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(chordNotes[idx % chordNotes.length], now);
+
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.exponentialRampToValueAtTime(0.07, now + 0.14);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
+
+          osc.connect(env);
+          env.connect(fallbackGain);
+          osc.start(now);
+          osc.stop(now + 2.05);
+          idx++;
+        };
+
+        playNote();
+        fallbackTimer = setInterval(playNote, 1050);
+      }
+
+      function stopFallbackMelody() {
+        fallbackRunning = false;
+        if (fallbackTimer) {
+          clearInterval(fallbackTimer);
+          fallbackTimer = null;
+        }
+      }
+
+      function playColdplayMusic() {
+        musicMuted = false;
+        audioBtn.textContent = "🔊 Música";
+        ensureAudioContextUnlocked();
+
+        if (!mp3Available) {
+          startFallbackMelody();
+          return;
+        }
+
+        try {
+          coldplayMusic.currentTime = 0;
+        } catch (_) {}
+
+        const p = coldplayMusic.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            startFallbackMelody();
+          });
+        }
+      }
+
+      function stopColdplayMusic() {
+        coldplayMusic.pause();
+        try {
+          coldplayMusic.currentTime = 0;
+        } catch (_) {}
+        stopFallbackMelody();
+      }
+
+      audioBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!musicMuted && (!coldplayMusic.paused || fallbackRunning)) {
+          musicMuted = true;
+          coldplayMusic.pause();
+          stopFallbackMelody();
+          audioBtn.textContent = "🔇 Silencio";
+        } else {
+          playColdplayMusic();
+        }
+      });
+
+      let lastRenderedFlowerChars = [];
+      let collisionTriggered = false;
+      let collisionTime = 0;
+      let solarAssemblyChars = [];
+      let orbitTrail = [];
+
+      let seaRipples = [];
+      let seaFloatingMessages = [];
+      let seaTapIndex = 0;
+      let isPointerDown = false;
+      let lastRippleTime = 0;
+      let couplePoints = [];
+      let moonSurfacePits = [];
+      let flameSparks = [];
+
+      const erosionGlyphs = ["·", ":", "-", "+", "*", "x", "%", "#", "@"];
+      const moonGlyphs = ["·", ":", "-", "~", "+", "x", "%", "#"];
+      const sunGlyphs = [":", "+", "*", "x", "%", "#", "@", "~"];
+      const whiteMoonGlyphs = ["·", ":", "-", "~", "+", "x", "%", "#", "@", "*"];
+      const seaGlyphs = ["~", "-", "=", ":", ".", "+", "*", "°"];
+      const blackCoupleGlyphs = ["@", "#", "%", "x", "*", "+", ":"];
+      const flameGlyphs = [".", ":", "~", "+", "*", "x", "%", "#", "@", "^"];
+      const combinedGlyphs = ["·", ":", "-", "~", "+", "*", "x", "%", "#", "@"];
+
+      const stars = [];
+      const embers = [];
+
+      const solarSystemPlanets = [
+        { name: "Mercurio", rx: 0.14, ry: 0.075, speed: 1.45, phase: 0.4, hue: 28, sat: 48, light: 72, size: 9, hasRing: false, hasMoon: false, isEarth: false, isJupiter: false, isSaturn: false },
+        { name: "Venus", rx: 0.22, ry: 0.115, speed: 1.05, phase: 1.9, hue: 40, sat: 86, light: 76, size: 11, hasRing: false, hasMoon: false, isEarth: false, isJupiter: false, isSaturn: false },
+        { name: "Tierra", rx: 0.32, ry: 0.165, speed: 0.72, phase: 2.55, hue: 204, sat: 94, light: 66, size: 16, hasRing: false, hasMoon: true, isEarth: true, isJupiter: false, isSaturn: false },
+        { name: "Marte", rx: 0.42, ry: 0.215, speed: 0.58, phase: 4.8, hue: 10, sat: 88, light: 62, size: 11, hasRing: false, hasMoon: false, isEarth: false, isJupiter: false, isSaturn: false },
+        { name: "Júpiter", rx: 0.55, ry: 0.28, speed: 0.36, phase: 1.1, hue: 30, sat: 80, light: 70, size: 18, hasRing: false, hasMoon: true, isEarth: false, isJupiter: true, isSaturn: false },
+        { name: "Saturno", rx: 0.69, ry: 0.35, speed: 0.25, phase: 3.1, hue: 46, sat: 84, light: 74, size: 16, hasRing: true, hasMoon: false, isEarth: false, isJupiter: false, isSaturn: true },
+        { name: "Urano", rx: 0.82, ry: 0.41, speed: 0.18, phase: 5.4, hue: 186, sat: 82, light: 70, size: 12, hasRing: false, hasMoon: false, isEarth: false, isJupiter: false, isSaturn: false }
+      ];
+
+      function buildWhiteMoonGeometry() {
+        const pts = [];
+        const latSteps = 44;
+        const lonSteps = 72;
+        const rBase = 0.52;
+        const craters = [
+          { lat: 0.34, lon: -0.35, rad: 0.28, depth: 0.24 },
+          { lat: -0.24, lon: 0.22, rad: 0.32, depth: 0.26 },
+          { lat: 0.06, lon: 0.58, rad: 0.22, depth: 0.18 },
+          { lat: -0.45, lon: -0.55, rad: 0.2, depth: 0.16 },
+          { lat: 0.42, lon: 0.35, rad: 0.16, depth: 0.14 }
+        ];
+
+        for (let i = 0; i <= latSteps; i++) {
+          const v = i / latSteps;
+          const phi = (v - 0.5) * Math.PI;
+          const cosPhi = Math.cos(phi);
+          const sinPhi = Math.sin(phi);
+
+          for (let j = 0; j < lonSteps; j++) {
+            const u = j / lonSteps;
+            const theta = u * Math.PI * 2;
+
+            let r = rBase;
+            let craterRelief = 0;
+
+            for (let c = 0; c < craters.length; c++) {
+              const cr = craters[c];
+              const dLat = phi - cr.lat;
+              const dLon = Math.atan2(Math.sin(theta - cr.lon), Math.cos(theta - cr.lon));
+              const dist = Math.hypot(dLat, dLon);
+              if (dist < cr.rad) {
+                const norm = dist / cr.rad;
+                const bowl = -(1 - norm * norm) * cr.depth * 0.25;
+                const rim = Math.exp(-Math.pow((norm - 0.86) * 10, 2)) * cr.depth * 0.24;
+                r += bowl + rim;
+                craterRelief += bowl * 1.5 + rim * 0.9;
+              }
+            }
+
+            const x = r * cosPhi * Math.cos(theta);
+            const y = r * sinPhi;
+            const z = r * cosPhi * Math.sin(theta);
+
+            const light = (x * -0.42 + y * 0.68 + z * 0.6) / rBase;
+            const intensity = Math.max(0.28, Math.min(1.0, 0.66 + light * 0.34 + craterRelief));
+
+            pts.push({ x, y, z, intensity, order: v });
+          }
+        }
+        return pts;
+      }
+
+      function buildMoonSurfacePits() {
+        const pits = [
+          { nx: 0.16, ny: 0.22, nr: 0.085 },
+          { nx: 0.82, ny: 0.2, nr: 0.1 },
+          { nx: 0.22, ny: 0.78, nr: 0.11 },
+          { nx: 0.8, ny: 0.76, nr: 0.095 },
+          { nx: 0.5, ny: 0.12, nr: 0.065 },
+          { nx: 0.11, ny: 0.5, nr: 0.075 },
+          { nx: 0.89, ny: 0.48, nr: 0.08 },
+          { nx: 0.36, ny: 0.9, nr: 0.07 },
+          { nx: 0.66, ny: 0.89, nr: 0.065 }
+        ];
+
+        const chars = [];
+        for (let p = 0; p < pits.length; p++) {
+          const pit = pits[p];
+          const rings = 5;
+          for (let rIdx = 0; rIdx < rings; rIdx++) {
+            const rf = rIdx / rings;
+            const count = Math.max(6, Math.round((rf * 18) + 5));
+            for (let k = 0; k < count; k++) {
+              const ang = (k / count) * Math.PI * 2 + rIdx * 0.4;
+              const dist = rf * pit.nr;
+              const isRim = rf > 0.75;
+              chars.push({
+                nx: pit.nx + Math.cos(ang) * dist,
+                ny: pit.ny + Math.sin(ang) * dist * 0.82,
+                glyph: isRim ? "+" : (rf < 0.35 ? "@" : ":"),
+                isRim,
+                phase: p * 1.1 + k * 0.3
+              });
+            }
+          }
+        }
+        return chars;
+      }
+
+      function buildDetailedEmbracingCouple() {
+        const off = document.createElement("canvas");
+        const octx = off.getContext("2d");
+
+        const w = 420;
+        const h = 440;
+        off.width = w;
+        off.height = h;
+        octx.clearRect(0, 0, w, h);
+
+        octx.fillStyle = "#000000";
+        octx.strokeStyle = "#000000";
+        octx.lineCap = "round";
+        octx.lineJoin = "round";
+
+        const umbCx = w * 0.5;
+        const umbTopY = h * 0.11;
+        const umbHalfW = w * 0.45;
+
+        octx.beginPath();
+        octx.moveTo(umbCx - umbHalfW, umbTopY + 68);
+        octx.quadraticCurveTo(umbCx - umbHalfW * 0.58, umbTopY - 10, umbCx, umbTopY);
+        octx.quadraticCurveTo(umbCx + umbHalfW * 0.58, umbTopY - 10, umbCx + umbHalfW, umbTopY + 68);
+
+        const scallops = 7;
+        const stepScallop = (umbHalfW * 2) / scallops;
+        for (let s = scallops - 1; s >= 0; s--) {
+          const xStart = umbCx - umbHalfW + s * stepScallop;
+          const xMid = xStart + stepScallop * 0.5;
+          octx.quadraticCurveTo(xMid, umbTopY + 54, xStart, umbTopY + 68);
+        }
+        octx.closePath();
+        octx.fill();
+
+        octx.lineWidth = 4;
+        octx.beginPath();
+        octx.moveTo(umbCx, umbTopY);
+        octx.lineTo(umbCx, umbTopY - 14);
+        octx.stroke();
+
+        octx.lineWidth = 2.6;
+        for (let v = -2; v <= 2; v++) {
+          const vx = umbCx + (v / 2) * (umbHalfW * 0.88);
+          octx.beginPath();
+          octx.moveTo(umbCx, umbTopY + 5);
+          octx.lineTo(vx, umbTopY + 60);
+          octx.stroke();
+        }
+
+        octx.lineWidth = 5.5;
+        octx.beginPath();
+        octx.moveTo(umbCx + 4, umbTopY);
+        octx.lineTo(umbCx + 8, h * 0.68);
+        octx.stroke();
+
+        octx.lineWidth = 4.5;
+        octx.beginPath();
+        octx.arc(umbCx + 18, h * 0.68, 10, 0, Math.PI, false);
+        octx.stroke();
+
+        const boyX = w * 0.43;
+        octx.beginPath();
+        octx.arc(boyX - 1, h * 0.335, 19.5, Math.PI * 0.85, Math.PI * 2.15);
+        octx.fill();
+        octx.beginPath();
+        octx.arc(boyX + 2, h * 0.36, 17, 0, Math.PI * 2);
+        octx.fill();
+        octx.fillRect(boyX - 4, h * 0.405, 12, 12);
+        octx.beginPath();
+        octx.roundRect(boyX - 20, h * 0.435, 42, 72, 13);
+        octx.fill();
+        octx.lineWidth = 10;
+        octx.beginPath();
+        octx.moveTo(boyX + 14, h * 0.48);
+        octx.quadraticCurveTo(w * 0.54, h * 0.52, w * 0.61, h * 0.50);
+        octx.stroke();
+        octx.lineWidth = 9.5;
+        octx.beginPath();
+        octx.moveTo(boyX - 18, h * 0.47);
+        octx.lineTo(boyX - 24, h * 0.66);
+        octx.stroke();
+        octx.lineWidth = 12;
+        octx.beginPath();
+        octx.moveTo(boyX - 8, h * 0.62);
+        octx.lineTo(boyX - 9, h * 0.90);
+        octx.moveTo(boyX + 9, h * 0.62);
+        octx.lineTo(boyX + 11, h * 0.90);
+        octx.stroke();
+
+        const girlX = w * 0.57;
+        octx.beginPath();
+        octx.arc(girlX + 2, h * 0.365, 19.5, Math.PI * 0.8, Math.PI * 2.2);
+        octx.fill();
+        octx.beginPath();
+        octx.moveTo(girlX + 8, h * 0.33);
+        octx.quadraticCurveTo(girlX + 29, h * 0.41, girlX + 23, h * 0.60);
+        octx.quadraticCurveTo(girlX + 14, h * 0.64, girlX + 8, h * 0.56);
+        octx.closePath();
+        octx.fill();
+        octx.beginPath();
+        octx.arc(girlX - 3, h * 0.385, 15.5, 0, Math.PI * 2);
+        octx.fill();
+        octx.fillRect(girlX - 6, h * 0.425, 9, 11);
+        octx.beginPath();
+        octx.moveTo(girlX - 14, h * 0.455);
+        octx.quadraticCurveTo(girlX + 10, h * 0.455, girlX + 13, h * 0.53);
+        octx.quadraticCurveTo(girlX + 18, h * 0.65, girlX + 16, h * 0.72);
+        octx.lineTo(girlX - 15, h * 0.72);
+        octx.quadraticCurveTo(girlX - 16, h * 0.60, girlX - 14, h * 0.455);
+        octx.closePath();
+        octx.fill();
+        octx.lineWidth = 8.5;
+        octx.beginPath();
+        octx.moveTo(girlX - 11, h * 0.50);
+        octx.quadraticCurveTo(w * 0.48, h * 0.54, w * 0.41, h * 0.52);
+        octx.stroke();
+        octx.lineWidth = 9.5;
+        octx.beginPath();
+        octx.moveTo(girlX - 6, h * 0.69);
+        octx.lineTo(girlX - 5, h * 0.90);
+        octx.moveTo(girlX + 6, h * 0.69);
+        octx.lineTo(girlX + 8, h * 0.90);
+        octx.stroke();
+
+        const img = octx.getImageData(0, 0, w, h).data;
+        const step = 2.5;
+        const pts = [];
+
+        for (let y = 0; y < h; y += Math.ceil(step)) {
+          for (let x = 0; x < w; x += Math.ceil(step)) {
+            const a = img[(y * w + x) * 4 + 3];
+            if (a > 115) {
+              const nx = x / w;
+              const ny = y / h;
+              const isUmbrella = ny < 0.30;
+              const glyph = blackCoupleGlyphs[(x * 7 + y * 11) % blackCoupleGlyphs.length];
+              pts.push({
+                nx,
+                ny,
+                glyph,
+                isUmbrella,
+                phase: (x * 0.045 + y * 0.035) % (Math.PI * 2)
+              });
+            }
+          }
+        }
+        return pts;
+      }
+
+      const whiteMoonPoints = buildWhiteMoonGeometry();
+      moonSurfacePits = buildMoonSurfacePits();
+      couplePoints = buildDetailedEmbracingCouple();
+
+      function initFlameSparks() {
+        flameSparks = [];
+        for (let i = 0; i < 42; i++) {
+          flameSparks.push({
+            offsetX: (Math.random() - 0.5) * 44,
+            offsetY: Math.random() * 55,
+            riseSpeed: 28 + Math.random() * 42,
+            swayFreq: 2.5 + Math.random() * 3.2,
+            swayAmp: 6 + Math.random() * 12,
+            phase: Math.random() * Math.PI * 2,
+            glyph: flameGlyphs[i % flameGlyphs.length],
+            size: 9 + (i % 4) * 2
+          });
+        }
+      }
+      initFlameSparks();
+
+      function buildSolarSystemAssemblyChars(originX, originY) {
+        const list = [];
+
+        const sunGlyphPool = ["@", "#", "%", "*", "+", ":"];
+        for (let i = 0; i < 68; i++) {
+          const isRay = i >= 36;
+          const ang = (i / 68) * Math.PI * 2 + (i % 5) * 0.14;
+          const ringOrRay = isRay ? (1.2 + (i % 4) * 0.42) : (0.25 + ((i * 7) % 10) / 10 * 0.75);
+          const idxOrder = list.length;
+
+          list.push({
+            ox: originX,
+            oy: originY,
+            burstVx: Math.cos(ang + 0.4) * (120 + (i % 9) * 26),
+            burstVy: Math.sin(ang + 0.4) * (120 + (i % 9) * 26),
+            targetType: "sun",
+            sunAng: ang,
+            sunDistFactor: ringOrRay,
+            isRay,
+            glyph: sunGlyphPool[i % sunGlyphPool.length],
+            color: isRay ? "rgba(251, 191, 36, 0.92)" : "rgba(254, 240, 138, 0.96)",
+            size: isRay ? 9 : 11,
+            delay: (idxOrder % 45) * 0.032,
+            dur: 1.05 + (idxOrder % 6) * 0.1,
+            swirlSign: i % 2 === 0 ? 1 : -1
+          });
+        }
+
+        for (let pIdx = 0; pIdx < solarSystemPlanets.length; pIdx++) {
+          const pl = solarSystemPlanets[pIdx];
+
+          const orbitPtsCount = pl.isEarth ? 28 : 18;
+          for (let o = 0; o < orbitPtsCount; o++) {
+            const oAng = (o / orbitPtsCount) * Math.PI * 2;
+            const idxOrder = list.length;
+            list.push({
+              ox: originX,
+              oy: originY,
+              burstVx: Math.cos(oAng) * (140 + (o % 7) * 28),
+              burstVy: Math.sin(oAng) * (140 + (o % 7) * 28),
+              targetType: "orbit",
+              planetIdx: pIdx,
+              orbitAngle: oAng,
+              glyph: pl.isEarth ? "+" : "·",
+              color: pl.isEarth ? "rgba(125, 211, 252, 0.55)" : "rgba(148, 163, 184, 0.34)",
+              size: pl.isEarth ? 9 : 8,
+              delay: 0.25 + pIdx * 0.08 + (o / orbitPtsCount) * 0.65,
+              dur: 1.0,
+              swirlSign: o % 2 === 0 ? 1 : -1
+            });
+          }
+
+          const detailCount = pl.isEarth ? 36 : (pl.isJupiter || pl.isSaturn ? 22 : 12);
+          for (let d = 0; d < detailCount; d++) {
+            const phi = (((d * 37) % 100) / 100 - 0.5) * Math.PI;
+            const theta = ((d * 61) % 100) / 100 * Math.PI * 2;
+            const lx = Math.cos(phi) * Math.cos(theta);
+            const ly = Math.sin(phi);
+            const isContinent = pl.isEarth && (Math.sin(theta * 2.1 + 0.5) * Math.cos(phi * 1.6) > 0.12);
+            const isCloud = pl.isEarth && !isContinent && (d % 5 === 0);
+
+            let pGlyph = pl.isEarth ? (isContinent ? "#" : (isCloud ? "+" : "~")) : (d % 2 === 0 ? "@" : "*");
+            let pColor = `hsla(${pl.hue}, ${pl.sat}%, ${pl.light}%, 0.94)`;
+            if (pl.isEarth) {
+              if (isContinent) pColor = "rgba(74, 222, 128, 0.96)";
+              else if (isCloud) pColor = "rgba(248, 250, 252, 0.95)";
+              else pColor = "rgba(56, 189, 248, 0.94)";
+            }
+
+            const idxOrder = list.length;
+            list.push({
+              ox: originX,
+              oy: originY,
+              burstVx: Math.cos(theta + pIdx) * (130 + (d % 8) * 25),
+              burstVy: Math.sin(theta + pIdx) * (130 + (d % 8) * 25),
+              targetType: "planetDetail",
+              planetIdx: pIdx,
+              lx,
+              ly,
+              glyph: pGlyph,
+              color: pColor,
+              size: pl.isEarth ? 9 : Math.max(8, Math.round(pl.size * 0.72)),
+              delay: 0.45 + pIdx * 0.1 + (d % 9) * 0.04,
+              dur: 1.05,
+              swirlSign: d % 2 === 0 ? 1 : -1
+            });
+          }
+
+          if (pl.hasMoon) {
+            for (let m = 0; m < 6; m++) {
+              const idxOrder = list.length;
+              list.push({
+                ox: originX,
+                oy: originY,
+                burstVx: Math.cos(m * 1.1 + pIdx) * 165,
+                burstVy: Math.sin(m * 1.1 + pIdx) * 165,
+                targetType: "moon",
+                planetIdx: pIdx,
+                moonSlot: m,
+                glyph: m % 2 === 0 ? "o" : "·",
+                color: "rgba(241, 245, 249, 0.92)",
+                size: 8,
+                delay: 0.75 + pIdx * 0.12 + m * 0.04,
+                dur: 0.95,
+                swirlSign: 1
+              });
+            }
+          }
+
+          if (pl.hasRing) {
+            for (let r = -5; r <= 5; r++) {
+              if (r === 0) continue;
+              const idxOrder = list.length;
+              list.push({
+                ox: originX,
+                oy: originY,
+                burstVx: r * 36,
+                burstVy: -140 + Math.abs(r) * 22,
+                targetType: "ring",
+                planetIdx: pIdx,
+                ringOffset: r,
+                glyph: Math.abs(r) > 3 ? ":" : "~",
+                color: `hsla(${pl.hue}, ${pl.sat}%, ${pl.light}%, 0.85)`,
+                size: 9,
+                delay: 0.8 + (Math.abs(r) * 0.05),
+                dur: 0.95,
+                swirlSign: r > 0 ? 1 : -1
+              });
+            }
+          }
+        }
+
+        return list;
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (stars.length === 0) {
+          const starCount = Math.min(240, Math.floor((width * height) / 4200));
+          for (let i = 0; i < starCount; i++) {
+            stars.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              vx: (Math.random() - 0.5) * 0.14,
+              vy: (Math.random() - 0.5) * 0.14,
+              r: Math.random() * 1.6 + 0.35,
+              alpha: Math.random() * 0.8 + 0.2,
+              phase: Math.random() * Math.PI * 2,
+              isSpark: i % 9 === 0
+            });
+          }
+        }
+
+        if (embers.length === 0) {
+          for (let i = 0; i < 32; i++) {
+            embers.push({
+              angle: Math.random() * Math.PI * 2,
+              dist: 0.25 + Math.random() * 0.95,
+              speed: 0.25 + Math.random() * 0.45,
+              rise: 0.12 + Math.random() * 0.22,
+              size: 1 + Math.random() * 1.6,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+
+      function resetToFlower(now) {
+        stopColdplayMusic();
+        actionBtn.classList.remove("visible");
+        actionBtn.textContent = "Zoom a Sol y Tierra";
+        hint.classList.remove("hidden");
+        phase = "flower";
+        phaseStart = now || performance.now();
+        startTime = phaseStart;
+        disintegratingChars = [];
+        solarAssemblyChars = [];
+        orbitTrail = [];
+        seaRipples = [];
+        seaFloatingMessages = [];
+        coupleBounds.active = false;
+        collisionTriggered = false;
+      }
+
+      function startSolarZoomSunEarth(now) {
+        if (phase !== "solar_system") return;
+        actionBtn.classList.remove("visible");
+        phase = "solar_zoom_sun_earth";
+        phaseStart = now || performance.now();
+        setTimeout(() => {
+          if (phase === "solar_zoom_sun_earth") {
+            actionBtn.textContent = "Zoom a la Tierra y al mar";
+            actionBtn.classList.add("visible");
+          }
+        }, 1200);
+      }
+
+      function startSolarZoomEarthToSea(now) {
+        if (phase !== "solar_zoom_sun_earth") return;
+        actionBtn.classList.remove("visible");
+        phase = "solar_zoom_earth_to_sea";
+        phaseStart = now || performance.now();
+      }
+
+      function startMoonZoom(now) {
+        if (phase !== "interactive_sea") return;
+        actionBtn.classList.remove("visible");
+        phase = "moon_zoom";
+        phaseStart = now || performance.now();
+      }
+
+      function startCoupleZoomToBlack(now) {
+        if (phase !== "moon_zoom") return;
+        actionBtn.classList.remove("visible");
+        phase = "couple_zoom_black";
+        phaseStart = now || performance.now();
+      }
+
+      function spawnSeaRipple(x, y, now) {
+        seaRipples.push({
+          x,
+          y,
+          born: now || performance.now(),
+          maxRadius: Math.min(width, height) * 0.44
+        });
+        if (seaRipples.length > 10) {
+          seaRipples.shift();
+        }
+      }
+
+      function spawnSeaMessage(x, y, now) {
+        const text = SEA_TAP_MESSAGES[seaTapIndex % SEA_TAP_MESSAGES.length];
+        seaTapIndex++;
+        const clampedX = Math.max(120, Math.min(width - 120, x));
+        const clampedY = Math.max(height * 0.65, Math.min(height - 75, y));
+
+        seaFloatingMessages.push({
+          text,
+          x: clampedX,
+          y: clampedY,
+          born: now || performance.now(),
+          duration: 2800
+        });
+        if (seaFloatingMessages.length > 4) {
+          seaFloatingMessages.shift();
+        }
+      }
+
+      function startDisintegrationSequence(now) {
+        if (phase !== "flower") return;
+        playColdplayMusic();
+        phase = "disintegrating";
+        phaseStart = now;
+        collisionTriggered = false;
+        orbitTrail = [];
+        hint.classList.add("hidden");
+
+        const sourceList = lastRenderedFlowerChars.length > 0 ? lastRenderedFlowerChars : [];
+        disintegratingChars = sourceList.map((chObj, idx) => {
+          const seed = idx * 1.37 + chObj.sx * 0.013 + chObj.sy * 0.017;
+          const startGlyphIdx = Math.max(0, erosionGlyphs.indexOf(chObj.glyph));
+          return {
+            x: chObj.sx,
+            y: chObj.sy,
+            vx: Math.cos(seed) * (0.18 + (idx % 7) * 0.045),
+            vy: -0.25 - Math.abs(Math.sin(seed * 0.7)) * 0.45,
+            driftPhase: seed,
+            driftFreq: 1.4 + (idx % 9) * 0.18,
+            driftAmp: 0.22 + (idx % 5) * 0.07,
+            delay: ((idx * 17) % 100) / 100 * 0.45,
+            duration: 0.85 + (idx % 6) * 0.12,
+            fontSize: chObj.fontSize,
+            color: chObj.color,
+            baseAlpha: chObj.alpha,
+            glyphIdx: startGlyphIdx
+          };
+        });
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const now = performance.now();
+
+        if (phase === "flower") {
+          const dist = Math.hypot(px - flowerBounds.cx, py - flowerBounds.cy);
+          if (dist <= flowerBounds.radius * 1.45) {
+            startDisintegrationSequence(now);
+          }
+          return;
+        }
+
+        if (phase === "solar_system") {
+          startSolarZoomSunEarth(now);
+          return;
+        }
+
+        if (phase === "solar_zoom_sun_earth") {
+          startSolarZoomEarthToSea(now);
+          return;
+        }
+
+        if (phase === "interactive_sea") {
+          const dMoon = Math.hypot(px - seaMoonBounds.cx, py - seaMoonBounds.cy);
+          if (dMoon <= seaMoonBounds.radius * 1.35) {
+            startMoonZoom(now);
+            return;
+          }
+          isPointerDown = true;
+          lastRippleTime = now;
+          spawnSeaRipple(px, py, now);
+          if (py >= height * 0.58) {
+            spawnSeaMessage(px, py, now);
+          }
+        }
+
+        if (phase === "moon_zoom" && coupleBounds.active) {
+          const dx = Math.abs(px - coupleBounds.cx);
+          const dy = Math.abs(py - coupleBounds.cy);
+          if (dx <= coupleBounds.w * 0.72 && dy <= coupleBounds.h * 0.72) {
+            startCoupleZoomToBlack(now);
+          }
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        if (phase === "moon_zoom" && coupleBounds.active) {
+          const dx = Math.abs(px - coupleBounds.cx);
+          const dy = Math.abs(py - coupleBounds.cy);
+          canvas.style.cursor = (dx <= coupleBounds.w * 0.72 && dy <= coupleBounds.h * 0.72) ? "zoom-in" : "pointer";
+        } else {
+          canvas.style.cursor = "pointer";
+        }
+
+        if (!isPointerDown || phase !== "interactive_sea") return;
+        const now = performance.now();
+        if (now - lastRippleTime > 120) {
+          lastRippleTime = now;
+          spawnSeaRipple(px, py, now);
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        isPointerDown = false;
+      });
+
+      actionBtn.addEventListener("click", () => {
+        const now = performance.now();
+        if (phase === "solar_system") {
+          startSolarZoomSunEarth(now);
+        } else if (phase === "solar_zoom_sun_earth") {
+          startSolarZoomEarthToSea(now);
+        } else if (phase === "interactive_sea") {
+          startMoonZoom(now);
+        } else if (phase === "moon_zoom") {
+          startCoupleZoomToBlack(now);
+        } else if (phase === "flame_letter") {
+          resetToFlower(now);
+        }
+      });
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      function buildRoseGeometry() {
+        const points = [];
+        const uSteps = 68;
+        const vSteps = 108;
+
+        for (let iu = 0; iu <= uSteps; iu++) {
+          const u = iu / uSteps;
+          for (let iv = 0; iv < vSteps; iv++) {
+            const v = (iv / vSteps) * Math.PI * 2;
+            const petalCount = 5.0;
+            const theta = v * petalCount + u * 5.2;
+            const cut = 1.0 - 0.5 * Math.pow(Math.sin(theta * 0.5), 2);
+            const phi = (Math.PI * 0.5) * Math.pow(u, 0.82);
+
+            const wave = 0.14 * Math.sin(v * 10 + u * 8) * u;
+            const curl = Math.pow(u, 2.3) * 0.38 * Math.cos(theta);
+
+            const r = (0.12 + 0.92 * Math.sin(phi)) * cut + wave;
+            const x = r * Math.cos(v);
+            const z = r * Math.sin(v);
+            const y = 0.58 - 0.68 * Math.cos(phi) + curl + 0.08 * Math.sin(theta) * u;
+
+            const foldShade = 0.55 + 0.45 * Math.cos(theta);
+            const rimLight = Math.pow(u, 1.35) * 0.45;
+            const lightDir = x * -0.55 + y * 0.65 + z * 0.52;
+            const intensity = Math.max(0.15, Math.min(1.0, 0.48 + lightDir * 0.42 + rimLight * foldShade));
+
+            points.push({
+              x,
+              y: y + 0.34,
+              z,
+              part: "petal",
+              order: u,
+              intensity,
+              edge: foldShade
+            });
+          }
+        }
+
+        for (let s = 0; s < 5; s++) {
+          const baseAngle = (s / 5) * Math.PI * 2 + 0.3;
+          for (let t = 0; t <= 14; t++) {
+            const frac = t / 14;
+            const spread = 0.18 + frac * 0.52;
+            const droop = 0.24 - Math.sin(frac * Math.PI * 0.75) * 0.16 - frac * 0.14;
+            const halfW = (1 - frac) * 0.095;
+
+            for (let w = -2; w <= 2; w++) {
+              const wf = w / 2;
+              const perpAngle = baseAngle + Math.PI * 0.5;
+              const px = Math.cos(baseAngle) * spread + Math.cos(perpAngle) * wf * halfW;
+              const pz = Math.sin(baseAngle) * spread + Math.sin(perpAngle) * wf * halfW;
+              const py = droop + Math.abs(wf) * 0.025;
+
+              points.push({
+                x: px,
+                y: py,
+                z: pz,
+                part: "sepal",
+                order: 0.35 + frac * 0.3,
+                intensity: 0.72 - Math.abs(wf) * 0.25,
+                edge: 1 - Math.abs(wf)
+              });
+            }
+          }
+        }
+
+        const stemSteps = 44;
+        for (let i = 0; i <= stemSteps; i++) {
+          const t = i / stemSteps;
+          const sy = 0.22 - t * 1.38;
+          const curveX = Math.sin(t * Math.PI * 1.1) * 0.085;
+          const curveZ = Math.cos(t * Math.PI * 0.9) * 0.045 - 0.045;
+          const radius = 0.044 * (1 - t * 0.15);
+
+          const ringPoints = 10;
+          for (let a = 0; a < ringPoints; a++) {
+            const ang = (a / ringPoints) * Math.PI * 2;
+            const px = curveX + Math.cos(ang) * radius;
+            const pz = curveZ + Math.sin(ang) * radius;
+            const shade = 0.45 + 0.55 * Math.max(0, -Math.cos(ang) * 0.6 + Math.sin(ang) * 0.8);
+
+            points.push({
+              x: px,
+              y: sy,
+              z: pz,
+              part: "stem",
+              order: 0.15 + t * 0.45,
+              intensity: shade,
+              edge: 0.6
+            });
+          }
+
+          if (i === 14 || i === 27 || i === 40) {
+            const thornAngle = i * 2.1;
+            for (let k = 1; k <= 4; k++) {
+              const kf = k / 4;
+              const tr = radius + kf * 0.075;
+              points.push({
+                x: curveX + Math.cos(thornAngle) * tr,
+                y: sy + kf * 0.025,
+                z: curveZ + Math.sin(thornAngle) * tr,
+                part: "thorn",
+                order: 0.45,
+                intensity: 0.85,
+                edge: 0.9
+              });
+            }
+          }
+        }
+
+        const leaves = [
+          { sy: -0.26, dir: -1, yaw: 0.25, pitch: 0.22, scale: 1.0 },
+          { sy: -0.54, dir: 1, yaw: -0.35, pitch: 0.18, scale: 1.08 },
+          { sy: -0.82, dir: -1, yaw: -0.45, pitch: 0.12, scale: 0.85 }
+        ];
+
+        for (const lf of leaves) {
+          const tStem = (0.22 - lf.sy) / 1.38;
+          const originX = Math.sin(tStem * Math.PI * 1.1) * 0.085;
+          const originZ = Math.cos(tStem * Math.PI * 0.9) * 0.045 - 0.045;
+
+          const lenSteps = 20;
+          for (let i = 0; i <= lenSteps; i++) {
+            const u = i / lenSteps;
+            const serration = 1 + 0.09 * Math.sin(u * Math.PI * 14);
+            const halfSpan = Math.sin(Math.pow(u, 0.72) * Math.PI) * 0.22 * lf.scale * serration;
+            const archY = Math.sin(u * Math.PI * 0.85) * 0.09 - u * 0.06;
+
+            const wSteps = Math.max(1, Math.round(halfSpan * 32));
+            for (let w = -wSteps; w <= wSteps; w++) {
+              const wf = wSteps === 0 ? 0 : w / wSteps;
+              const localDist = u * 0.56 * lf.scale;
+              const localWidth = wf * halfSpan;
+              const foldY = Math.abs(wf) * 0.032;
+
+              const rawX = lf.dir * localDist;
+              const rawZ = localWidth;
+              const rawY = archY + foldY;
+
+              const cosY = Math.cos(lf.yaw);
+              const sinY = Math.sin(lf.yaw);
+              const rx = rawX * cosY - rawZ * sinY;
+              const rz = rawX * sinY + rawZ * cosY;
+
+              const isMidrib = Math.abs(wf) < 0.16;
+              const isBorder = Math.abs(wf) > 0.82;
+
+              points.push({
+                x: originX + rx,
+                y: lf.sy + rawY + u * lf.pitch,
+                z: originZ + rz,
+                part: isMidrib ? "vein" : "leaf",
+                order: 0.35 + u * 0.45,
+                intensity: isMidrib ? 0.95 : (isBorder ? 0.82 : 0.62 + (1 - Math.abs(wf)) * 0.25),
+                edge: isBorder ? 1.0 : 0.5
+              });
+            }
+          }
+        }
+
+        return points;
+      }
+
+      function buildMoonGeometry() {
+        const pts = [];
+        const latSteps = 26;
+        const lonSteps = 42;
+        const craters = [
+          { lat: 0.32, lon: -0.35, rad: 0.25, depth: 0.18 },
+          { lat: -0.25, lon: 0.25, rad: 0.28, depth: 0.2 },
+          { lat: 0.05, lon: 0.6, rad: 0.18, depth: 0.14 }
+        ];
+
+        for (let i = 0; i <= latSteps; i++) {
+          const v = i / latSteps;
+          const phi = (v - 0.5) * Math.PI;
+          const cosPhi = Math.cos(phi);
+          const sinPhi = Math.sin(phi);
+
+          for (let j = 0; j < lonSteps; j++) {
+            const u = j / lonSteps;
+            const theta = u * Math.PI * 2;
+
+            let r = 0.44;
+            let craterShade = 0;
+
+            for (let c = 0; c < craters.length; c++) {
+              const cr = craters[c];
+              const dLat = phi - cr.lat;
+              const dLon = Math.atan2(Math.sin(theta - cr.lon), Math.cos(theta - cr.lon));
+              const dist = Math.hypot(dLat, dLon);
+              if (dist < cr.rad) {
+                const norm = dist / cr.rad;
+                const bowl = -(1 - norm * norm) * cr.depth * 0.22;
+                const rim = Math.exp(-Math.pow((norm - 0.88) * 9, 2)) * cr.depth * 0.2;
+                r += bowl + rim;
+                craterShade += bowl * 1.4 + rim * 0.7;
+              }
+            }
+
+            const x = r * cosPhi * Math.cos(theta);
+            const y = r * sinPhi;
+            const z = r * cosPhi * Math.sin(theta);
+
+            const light = (x * -0.5 + y * 0.65 + z * 0.58) / 0.44;
+            const intensity = Math.max(0.2, Math.min(1.0, 0.55 + light * 0.4 + craterShade));
+
+            pts.push({
+              x,
+              y,
+              z,
+              kind: "moon",
+              intensity,
+              order: v,
+              phase: i * 0.47 + j * 0.31
+            });
+          }
+        }
+        return pts;
+      }
+
+      function buildSunGeometry() {
+        const pts = [];
+        const latSteps = 24;
+        const lonSteps = 40;
+        const rCore = 0.39;
+
+        for (let i = 0; i <= latSteps; i++) {
+          const v = i / latSteps;
+          const phi = (v - 0.5) * Math.PI;
+          const cosPhi = Math.cos(phi);
+          const sinPhi = Math.sin(phi);
+
+          for (let j = 0; j < lonSteps; j++) {
+            const u = j / lonSteps;
+            const theta = u * Math.PI * 2;
+            const gran = 0.024 * Math.sin(theta * 7 + phi * 5);
+            const r = rCore + gran;
+
+            const x = r * cosPhi * Math.cos(theta);
+            const y = r * sinPhi;
+            const z = r * cosPhi * Math.sin(theta);
+
+            const light = (x * 0.45 + y * 0.65 + z * 0.62) / rCore;
+            const intensity = Math.max(0.35, Math.min(1.0, 0.68 + light * 0.28 + gran * 4));
+
+            pts.push({
+              x,
+              y,
+              z,
+              kind: "sunCore",
+              intensity,
+              order: v,
+              phase: i * 0.53 + j * 0.29
+            });
+          }
+        }
+
+        const rayCount = 12;
+        for (let rIdx = 0; rIdx < rayCount; rIdx++) {
+          const ang = (rIdx / rayCount) * Math.PI * 2;
+          const steps = 12;
+
+          for (let s = 1; s <= steps; s++) {
+            const frac = s / steps;
+            const dist = rCore + frac * 0.32;
+            const taper = (1 - frac) * 0.042 + 0.008;
+
+            for (let k = -1; k <= 1; k++) {
+              const perpX = -Math.sin(ang) * k * taper;
+              const perpY = Math.cos(ang) * k * taper;
+
+              pts.push({
+                x: Math.cos(ang) * dist + perpX,
+                y: Math.sin(ang) * dist + perpY,
+                z: 0,
+                kind: "sunRay",
+                intensity: Math.max(0.3, 1.0 - frac * 0.68 - Math.abs(k) * 0.15),
+                order: frac,
+                phase: rIdx * 0.7 + s * 0.35 + k
+              });
+            }
+          }
+        }
+
+        return pts;
+      }
+
+      const rosePoints = buildRoseGeometry();
+      const moonPoints = buildMoonGeometry();
+      const sunPoints = buildSunGeometry();
+
+      function drawDetailedSun(sx, sy, elapsed, camScale) {
+        const pulse = 1 + Math.sin(elapsed * 4.2) * 0.07;
+        const sScale = Math.pow(camScale, 0.42);
+
+        const glow = ctx.createRadialGradient(sx, sy, 4, sx, sy, 145 * pulse * sScale);
+        glow.addColorStop(0, "rgba(255, 251, 200, 0.34)");
+        glow.addColorStop(0.35, "rgba(251, 146, 60, 0.15)");
+        glow.addColorStop(0.7, "rgba(234, 88, 12, 0.05)");
+        glow.addColorStop(1, "rgba(2, 3, 8, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 145 * pulse * sScale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const rayCount = 16;
+        ctx.font = `800 ${Math.max(9, Math.round(11 * Math.pow(camScale, 0.32)))}px monospace`;
+        for (let r = 0; r < rayCount; r++) {
+          const ang = (r / rayCount) * Math.PI * 2 + elapsed * 0.48;
+          for (let d = 1; d <= 4; d++) {
+            const dist = (10 + d * 7.5) * pulse * sScale;
+            const rx = sx + Math.cos(ang) * dist;
+            const ry = sy + Math.sin(ang) * dist * 0.85;
+            const alpha = (1 - d / 5) * 0.72;
+            const glyph = d === 1 ? "#" : (d === 2 ? "*" : (d === 3 ? "+" : ":"));
+            ctx.fillStyle = d <= 2 ? `rgba(253, 224, 71, ${alpha.toFixed(2)})` : `rgba(251, 146, 60, ${alpha.toFixed(2)})`;
+            ctx.fillText(glyph, rx, ry);
+          }
+        }
+
+        const coreRings = 3;
+        for (let ring = 0; ring < coreRings; ring++) {
+          const count = ring === 0 ? 1 : ring * 8;
+          const rad = ring * 6.5 * pulse * sScale;
+          for (let k = 0; k < count; k++) {
+            const ang = (k / count) * Math.PI * 2 - elapsed * 0.9;
+            const px = sx + Math.cos(ang) * rad;
+            const py = sy + Math.sin(ang) * rad * 0.9;
+            const gran = 0.75 + 0.25 * Math.sin(elapsed * 6 + ring + k);
+            ctx.font = `900 ${Math.max(10, Math.round((14 - ring * 1.5) * Math.pow(camScale, 0.32)))}px monospace`;
+            ctx.fillStyle = ring === 0
+              ? `rgba(255, 255, 240, ${(0.96 * gran).toFixed(2)})`
+              : `rgba(254, 240, 138, ${(0.88 * gran).toFixed(2)})`;
+            ctx.fillText(ring === 0 ? "@" : (ring === 1 ? "%" : "*"), px, py);
+          }
+        }
+      }
+
+      function drawDetailedEarth(ex, ey, elapsed, camScale) {
+        const eScale = Math.pow(camScale, 0.58);
+        const radius = 15 * eScale;
+
+        const atmo = ctx.createRadialGradient(ex, ey, radius * 0.3, ex, ey, radius * 2.1);
+        atmo.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+        atmo.addColorStop(0.65, "rgba(37, 99, 235, 0.1)");
+        atmo.addColorStop(1, "rgba(2, 3, 8, 0)");
+        ctx.fillStyle = atmo;
+        ctx.beginPath();
+        ctx.arc(ex, ey, radius * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        const rot = elapsed * 1.15;
+        const fontSize = Math.max(8, Math.round(9.5 * Math.pow(camScale, 0.42)));
+        ctx.font = `800 ${fontSize}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let r = -2; r <= 2; r++) {
+          const latFrac = r / 2.5;
+          const rowHalfW = Math.sqrt(Math.max(0.15, 1 - latFrac * latFrac)) * radius;
+          const cols = Math.max(3, Math.round((rowHalfW * 2) / (fontSize * 0.78)));
+
+          for (let c = 0; c < cols; c++) {
+            const u = cols === 1 ? 0 : (c / (cols - 1)) * 2 - 1;
+            const px = ex + u * rowHalfW;
+            const py = ey + latFrac * radius * 0.85;
+
+            const lonWave = Math.sin(u * 2.2 + rot + r * 0.8) * Math.cos(latFrac * 1.8);
+            const isLand = lonWave > 0.14;
+            const isCloud = !isLand && Math.sin(u * 4.1 - rot * 1.4 + r * 2.1) > 0.62;
+
+            if (isLand) {
+              ctx.fillStyle = "rgba(74, 222, 128, 0.96)";
+              ctx.fillText("#", px, py);
+            } else if (isCloud) {
+              ctx.fillStyle = "rgba(248, 250, 252, 0.94)";
+              ctx.fillText("+", px, py);
+            } else {
+              ctx.fillStyle = "rgba(56, 189, 248, 0.92)";
+              ctx.fillText("~", px, py);
+            }
+          }
+        }
+
+        const moonAng = elapsed * 3.1;
+        const mx = ex + Math.cos(moonAng) * (radius + 10 * eScale);
+        const my = ey + Math.sin(moonAng) * (radius * 0.55 + 6 * eScale);
+        ctx.font = `700 ${Math.max(7, Math.round(8.5 * Math.pow(camScale, 0.35)))}px monospace`;
+        ctx.fillStyle = "rgba(241, 245, 249, 0.9)";
+        ctx.fillText("o", mx, my);
+      }
+
+      function drawEarthOceanZoomApproach(elapsed, ease) {
+        const earthTintPeak = Math.sin(Math.min(1, ease * 1.25) * Math.PI);
+        if (earthTintPeak > 0.01) {
+          const tintGrad = ctx.createRadialGradient(
+            width * 0.5,
+            height * 0.5,
+            Math.min(width, height) * 0.05,
+            width * 0.5,
+            height * 0.5,
+            Math.max(width, height) * 0.82
+          );
+          tintGrad.addColorStop(0, `rgba(56, 189, 248, ${(0.42 * earthTintPeak).toFixed(3)})`);
+          tintGrad.addColorStop(0.55, `rgba(14, 165, 233, ${(0.36 * earthTintPeak).toFixed(3)})`);
+          tintGrad.addColorStop(1, `rgba(3, 105, 161, ${(0.28 * earthTintPeak).toFixed(3)})`);
+          ctx.fillStyle = tintGrad;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        const buildProg = Math.max(0, Math.min(1, (ease - 0.14) / 0.86));
+        const buildEase = buildProg * buildProg * (3 - 2 * buildProg);
+
+        const seaTop = height * 0.62;
+        const stepX = Math.max(10, Math.floor(width / 36));
+        const stepY = Math.max(11, Math.floor(height / 46));
+        const fontSize = Math.max(9, Math.min(14, Math.floor(width / 32)));
+
+        ctx.font = `700 ${fontSize}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        let rIdx = 0;
+        for (let y = seaTop; y < height - 8; y += stepY) {
+          const depthNorm = (y - seaTop) / Math.max(1, height - seaTop);
+          let cIdx = 0;
+          for (let x = stepX * 0.5; x < width; x += stepX) {
+            const wave1 = Math.sin(x * 0.022 + elapsed * 2.2 + depthNorm * 4) * 5;
+            const wave2 = Math.cos(x * 0.041 - elapsed * 1.6 + y * 0.03) * 3;
+            const targetX = x + wave2 * 0.6;
+            const targetY = y + wave1;
+
+            const spreadAngle = ((rIdx * 13 + cIdx * 29) % 360) * (Math.PI / 180);
+            const zoomStartX = width * 0.5 + (x - width * 0.5) * (1.85 - buildEase * 0.85) + Math.cos(spreadAngle) * (1 - buildEase) * 42;
+            const zoomStartY = height * 0.48 + (y - height * 0.5) * (1.75 - buildEase * 0.75) + Math.sin(spreadAngle) * (1 - buildEase) * 36;
+
+            const curX = zoomStartX + (targetX - zoomStartX) * buildEase;
+            const curY = zoomStartY + (targetY - zoomStartY) * buildEase;
+
+            const shimmer = 0.65 + 0.35 * Math.sin(x * 0.03 + elapsed * 3.1 + y * 0.05);
+            const isCrest = shimmer > 0.78;
+            const ch = isCrest ? "*" : (depthNorm < 0.35 ? "~" : "=");
+
+            const light = Math.floor(48 + depthNorm * 24 + shimmer * 18);
+            const alpha = Math.min(0.95, 0.35 + buildEase * 0.45);
+
+            ctx.fillStyle = isCrest
+              ? `rgba(224, 242, 254, ${alpha.toFixed(2)})`
+              : `hsla(200, 92%, ${light}%, ${alpha.toFixed(2)})`;
+            ctx.fillText(ch, curX, curY);
+            cIdx++;
+          }
+          rIdx++;
+        }
+      }
+
+      function drawSolarSystem(elapsed, cameraMode, zoomProgress, assemblyProgress) {
+        const asm = assemblyProgress !== undefined ? assemblyProgress : 1;
+        const maxOrbitRadius = Math.min(width * 0.46, height * 0.44);
+        const ease = zoomProgress * zoomProgress * (3 - 2 * zoomProgress);
+
+        const earthPlanet = solarSystemPlanets.find((p) => p.isEarth);
+        const earthAng = earthPlanet.phase + elapsed * earthPlanet.speed;
+        const baseSunX = width * 0.5;
+        const baseSunY = height * 0.48;
+        const baseEarthX = baseSunX + Math.cos(earthAng) * (earthPlanet.rx * maxOrbitRadius * 2.05);
+        const baseEarthY = baseSunY + Math.sin(earthAng) * (earthPlanet.ry * maxOrbitRadius * 2.05);
+
+        let camScale = 1;
+        let focusX = baseSunX;
+        let focusY = baseSunY;
+
+        if (cameraMode === "sun_earth") {
+          camScale = 1 + ease * 1.15;
+          const midX = (baseSunX + baseEarthX) * 0.5;
+          const midY = (baseSunY + baseEarthY) * 0.5;
+          focusX = baseSunX + (midX - baseSunX) * ease;
+          focusY = baseSunY + (midY - baseSunY) * ease;
+        } else if (cameraMode === "earth_to_sea") {
+          const prevScale = 2.15;
+          const prevMidX = (baseSunX + baseEarthX) * 0.5;
+          const prevMidY = (baseSunY + baseEarthY) * 0.5;
+          camScale = prevScale + ease * 16.5;
+          focusX = prevMidX + (baseEarthX - prevMidX) * ease;
+          focusY = prevMidY + (baseEarthY - prevMidY) * ease;
+        }
+
+        const screenCenterX = width * 0.5;
+        const screenCenterY = height * 0.5;
+
+        function toCamX(wx) {
+          return screenCenterX + (wx - focusX) * camScale;
+        }
+        function toCamY(wy) {
+          return screenCenterY + (wy - focusY) * camScale;
+        }
+
+        const sunCamX = toCamX(baseSunX);
+        const sunCamY = toCamY(baseSunY);
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, asm));
+
+        drawDetailedSun(sunCamX, sunCamY, elapsed, camScale);
+
+        for (let i = 0; i < solarSystemPlanets.length; i++) {
+          const pl = solarSystemPlanets[i];
+          const orbRx = pl.rx * maxOrbitRadius * 2.05 * camScale;
+          const orbRy = pl.ry * maxOrbitRadius * 2.05 * camScale;
+
+          ctx.beginPath();
+          ctx.ellipse(sunCamX, sunCamY, orbRx, orbRy, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = pl.isEarth ? "rgba(125, 211, 252, 0.32)" : "rgba(148, 163, 184, 0.16)";
+          ctx.lineWidth = pl.isEarth ? 1.4 : 1;
+          ctx.setLineDash([4, 7]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const ang = pl.phase + elapsed * pl.speed;
+          const rawPx = baseSunX + Math.cos(ang) * (pl.rx * maxOrbitRadius * 2.05);
+          const rawPy = baseSunY + Math.sin(ang) * (pl.ry * maxOrbitRadius * 2.05);
+          const px = toCamX(rawPx);
+          const py = toCamY(rawPy);
+
+          if (pl.isEarth) {
+            drawDetailedEarth(px, py, elapsed, camScale);
+            continue;
+          }
+
+          if (pl.hasRing) {
+            ctx.font = `700 ${Math.max(8, Math.round((pl.size - 2) * Math.pow(camScale, 0.35)))}px monospace`;
+            ctx.fillStyle = `hsla(${pl.hue}, ${pl.sat}%, ${pl.light}%, 0.65)`;
+            for (let k = -3; k <= 3; k++) {
+              if (k === 0) continue;
+              ctx.fillText("~", px + k * 5.5 * Math.pow(camScale, 0.35), py + Math.sin(ang) * 1.5);
+            }
+          }
+
+          if (pl.hasMoon) {
+            const moonAng = ang * 3.4;
+            const mx = px + Math.cos(moonAng) * 15 * Math.pow(camScale, 0.35);
+            const my = py + Math.sin(moonAng) * 9 * Math.pow(camScale, 0.35);
+            ctx.font = `700 8px monospace`;
+            ctx.fillStyle = "rgba(226, 232, 240, 0.78)";
+            ctx.fillText("·", mx, my);
+          }
+
+          if (pl.isJupiter) {
+            ctx.font = `800 ${Math.max(8, Math.round(9 * Math.pow(camScale, 0.35)))}px monospace`;
+            ctx.fillStyle = "rgba(253, 186, 116, 0.85)";
+            ctx.fillText("=", px, py - 5);
+            ctx.fillStyle = "rgba(234, 88, 12, 0.85)";
+            ctx.fillText("~", px, py + 5);
+          }
+
+          const pScale = 1 + Math.sin(elapsed * 3.5 + i) * 0.08;
+          const dynSize = Math.max(8, Math.round(pl.size * pScale * Math.pow(camScale, 0.34)));
+          ctx.font = `800 ${dynSize}px monospace`;
+          ctx.fillStyle = `hsla(${pl.hue}, ${pl.sat}%, ${pl.light}%, 0.9)`;
+          ctx.fillText(pl.isJupiter ? "@" : "#", px, py);
+        }
+
+        ctx.restore();
+      }
+
+      function drawSolarAssemblyStep(sinceCollision, elapsed) {
+        const maxOrbitRadius = Math.min(width * 0.46, height * 0.44);
+        const sunX = width * 0.5;
+        const sunY = height * 0.48;
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        let assembledCount = 0;
+
+        for (let i = 0; i < solarAssemblyChars.length; i++) {
+          const item = solarAssemblyChars[i];
+          const localRaw = (sinceCollision - item.delay) / item.dur;
+
+          const burstT = Math.min(1, sinceCollision / 0.55);
+          const burstEase = 1 - Math.pow(1 - burstT, 2);
+          const expX = item.ox + item.burstVx * burstEase;
+          const expY = item.oy + item.burstVy * burstEase;
+
+          let destX = sunX;
+          let destY = sunY;
+
+          if (item.targetType === "sun") {
+            const ang = item.sunAng + elapsed * (item.isRay ? 0.48 : -0.9);
+            const dist = item.isRay ? (14 + item.sunDistFactor * 14) : (item.sunDistFactor * 18);
+            destX = sunX + Math.cos(ang) * dist;
+            destY = sunY + Math.sin(ang) * dist * 0.88;
+          } else {
+            const pl = solarSystemPlanets[item.planetIdx];
+            const pAng = pl.phase + elapsed * pl.speed;
+            const orbRx = pl.rx * maxOrbitRadius * 2.05;
+            const orbRy = pl.ry * maxOrbitRadius * 2.05;
+            const planetCenterX = sunX + Math.cos(pAng) * orbRx;
+            const planetCenterY = sunY + Math.sin(pAng) * orbRy;
+
+            if (item.targetType === "orbit") {
+              destX = sunX + Math.cos(item.orbitAngle) * orbRx;
+              destY = sunY + Math.sin(item.orbitAngle) * orbRy;
+            } else if (item.targetType === "planetDetail") {
+              const rad = pl.size * 0.72;
+              destX = planetCenterX + item.lx * rad;
+              destY = planetCenterY + item.ly * rad * 0.85;
+            } else if (item.targetType === "moon") {
+              const mAng = pAng * 3.1 + item.moonSlot * 1.05;
+              destX = planetCenterX + Math.cos(mAng) * (pl.size + 8);
+              destY = planetCenterY + Math.sin(mAng) * (pl.size * 0.6 + 5);
+            } else if (item.targetType === "ring") {
+              destX = planetCenterX + item.ringOffset * 5.2;
+              destY = planetCenterY + Math.sin(pAng) * 1.5;
+            }
+          }
+
+          if (localRaw <= 0) {
+            ctx.font = `800 ${item.size}px monospace`;
+            ctx.fillStyle = item.color;
+            ctx.fillText(item.glyph, expX, expY);
+            continue;
+          }
+
+          const t = Math.min(1, localRaw);
+          if (t >= 1) assembledCount++;
+
+          const easeInOut = t * t * (3 - 2 * t);
+          const swirlCurve = Math.sin(t * Math.PI) * 26 * item.swirlSign;
+
+          const curX = expX + (destX - expX) * easeInOut + swirlCurve * 0.5;
+          const curY = expY + (destY - expY) * easeInOut - Math.abs(swirlCurve) * 0.35;
+
+          ctx.font = `800 ${item.size}px monospace`;
+          ctx.fillStyle = item.color;
+          ctx.fillText(item.glyph, curX, curY);
+        }
+
+        return assembledCount / Math.max(1, solarAssemblyChars.length);
+      }
+
+      function drawDetailedWhiteMoon(now, elapsed, visibilityAlpha, zoomFactor) {
+        if (visibilityAlpha <= 0.01) return;
+        const zf = zoomFactor || 1;
+        const baseDim = Math.min(width, height);
+        const targetMoonY = height * 0.34;
+        const moonCx = width * 0.5;
+        const moonCy = targetMoonY * (1 - (zf - 1) * 0.12) + (height * 0.5) * ((zf - 1) * 0.12);
+        const moonScale = baseDim * 0.27 * zf;
+        const fov = 3.0;
+        const cellSize = Math.max(4, Math.floor((baseDim / 105) * Math.pow(zf, 0.55)));
+        const occupied = new Set();
+
+        seaMoonBounds = { cx: width * 0.5, cy: targetMoonY, radius: baseDim * 0.27 };
+
+        const halo = ctx.createRadialGradient(moonCx, moonCy, moonScale * 0.15, moonCx, moonCy, moonScale * 1.45);
+        halo.addColorStop(0, `rgba(255, 255, 255, ${(0.26 * visibilityAlpha).toFixed(3)})`);
+        halo.addColorStop(0.55, `rgba(226, 232, 240, ${(0.09 * visibilityAlpha).toFixed(3)})`);
+        halo.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, width, height);
+
+        const rotY = elapsed * 0.22;
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+
+        const moonProjected = [];
+        for (let i = 0; i < whiteMoonPoints.length; i++) {
+          const p = whiteMoonPoints[i];
+          const x1 = p.x * cosY - p.z * sinY;
+          const z1 = p.x * sinY + p.z * cosY;
+          const persp = fov / (fov + z1);
+
+          moonProjected.push({
+            sx: moonCx + x1 * moonScale * persp,
+            sy: moonCy - p.y * moonScale * persp,
+            z: z1,
+            persp,
+            intensity: p.intensity
+          });
+        }
+
+        moonProjected.sort((a, b) => b.z - a.z);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < moonProjected.length; i++) {
+          const pt = moonProjected[i];
+          const gx = Math.floor(pt.sx / cellSize);
+          const gy = Math.floor(pt.sy / cellSize);
+          const key = (gx * 73856093) ^ (gy * 19349663);
+          if (occupied.has(key)) continue;
+          occupied.add(key);
+
+          const val = Math.max(0, Math.min(0.999, pt.intensity));
+          const ch = whiteMoonGlyphs[Math.floor(val * whiteMoonGlyphs.length)];
+          const fontSize = Math.max(6, Math.round((cellSize + 1) * pt.persp));
+          const light = Math.floor(68 + val * 32);
+          const alpha = visibilityAlpha * (0.62 + val * 0.38);
+
+          ctx.font = `700 ${fontSize}px monospace`;
+          ctx.fillStyle = `hsla(210, 30%, ${light}%, ${alpha.toFixed(2)})`;
+          ctx.fillText(ch, pt.sx, pt.sy);
+        }
+      }
+
+      function drawEmbracingCoupleChars(elapsed, coupleEase, extraZoomScale, alphaMultiplier) {
+        const zScale = extraZoomScale || 1;
+        const alphaMult = alphaMultiplier !== undefined ? alphaMultiplier : 1;
+
+        const baseW = Math.min(width * 0.82, 390) * (0.48 + 0.52 * coupleEase);
+        const baseH = Math.min(height * 0.7, 420) * (0.48 + 0.52 * coupleEase);
+        const boxW = baseW * zScale;
+        const boxH = baseH * zScale;
+        const centerX = width * 0.5;
+        const centerY = height * 0.52;
+        const startX = centerX - boxW * 0.5;
+        const startY = centerY - boxH * 0.5;
+        const charSize = Math.max(6.5, Math.floor((baseW / 54) * Math.pow(zScale, 0.82)));
+
+        coupleBounds = {
+          cx: centerX,
+          cy: centerY,
+          w: baseW,
+          h: baseH,
+          active: coupleEase > 0.65 && zScale <= 1.05
+        };
+
+        ctx.fillStyle = `rgba(15, 23, 42, ${(coupleEase * 0.16 * alphaMult).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(centerX, startY + boxH * 0.92, boxW * 0.3, boxH * 0.042, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `800 ${charSize}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < couplePoints.length; i++) {
+          const cp = couplePoints[i];
+          const revealThreshold = cp.ny * 0.62 + (Math.sin(cp.phase) * 0.1 + 0.1);
+          const localAlpha = Math.max(0, Math.min(1, (coupleEase - revealThreshold * 0.55) / 0.45));
+          if (localAlpha <= 0.02) continue;
+
+          const sway = cp.isUmbrella ? Math.sin(elapsed * 1.4) * 2.2 * zScale : Math.sin(elapsed * 2.0 + cp.phase) * 0.5 * zScale;
+          const cxChar = startX + cp.nx * boxW + sway;
+          const cyChar = startY + cp.ny * boxH + (1 - localAlpha) * 9;
+
+          ctx.fillStyle = `rgba(10, 12, 18, ${(localAlpha * 0.96 * alphaMult).toFixed(2)})`;
+          ctx.fillText(cp.glyph, cxChar, cyChar);
+        }
+      }
+
+      function drawMoonZoomScene(now, elapsed, zoomProgress) {
+        const ease = zoomProgress * zoomProgress * (3 - 2 * zoomProgress);
+        const zoomScale = 1 + ease * 4.2;
+
+        const bgWhiteAlpha = Math.min(1, 0.15 + ease * 0.92);
+        const surfaceGrad = ctx.createRadialGradient(
+          width * 0.5,
+          height * 0.45,
+          Math.min(width, height) * 0.08,
+          width * 0.5,
+          height * 0.5,
+          Math.max(width, height) * 0.85
+        );
+        surfaceGrad.addColorStop(0, `rgba(255, 255, 255, ${bgWhiteAlpha.toFixed(3)})`);
+        surfaceGrad.addColorStop(0.65, `rgba(241, 245, 249, ${(bgWhiteAlpha * 0.96).toFixed(3)})`);
+        surfaceGrad.addColorStop(1, `rgba(203, 213, 225, ${(bgWhiteAlpha * 0.92).toFixed(3)})`);
+        ctx.fillStyle = surfaceGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        const sphereFade = Math.max(0, 1 - Math.max(0, (ease - 0.35) / 0.55));
+        if (sphereFade > 0.02) {
+          drawDetailedWhiteMoon(now, elapsed, sphereFade, zoomScale);
+        }
+
+        const pitsAlpha = Math.max(0, Math.min(1, (ease - 0.25) / 0.55));
+        if (pitsAlpha > 0.02) {
+          const pitFont = Math.max(10, Math.floor(Math.min(width, height) / 36));
+          ctx.font = `700 ${pitFont}px monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          for (let i = 0; i < moonSurfacePits.length; i++) {
+            const pit = moonSurfacePits[i];
+            const px = width * 0.5 + (pit.nx - 0.5) * width * (0.65 + ease * 0.45);
+            const py = height * 0.48 + (pit.ny - 0.5) * height * (0.65 + ease * 0.45);
+            const pulse = 0.72 + 0.28 * Math.sin(elapsed * 1.8 + pit.phase);
+
+            ctx.fillStyle = pit.isRim
+              ? `rgba(148, 163, 184, ${(pitsAlpha * 0.65 * pulse).toFixed(2)})`
+              : `rgba(100, 116, 139, ${(pitsAlpha * 0.52 * pulse).toFixed(2)})`;
+            ctx.fillText(pit.glyph, px, py);
+          }
+        }
+
+        const coupleProgress = Math.max(0, Math.min(1, (ease - 0.32) / 0.68));
+        if (coupleProgress > 0.01) {
+          const coupleEase = coupleProgress * coupleProgress * (3 - 2 * coupleProgress);
+          drawEmbracingCoupleChars(elapsed, coupleEase, 1, 1);
+        }
+      }
+
+      function drawCoupleZoomToBlack(elapsed, zoomProgress) {
+        const ease = zoomProgress * zoomProgress * (3 - 2 * zoomProgress);
+        const extraZoom = 1 + ease * 7.5;
+
+        const whiteBgAlpha = Math.max(0, 1 - ease * 1.15);
+        if (whiteBgAlpha > 0.01) {
+          ctx.fillStyle = `rgba(248, 250, 252, ${whiteBgAlpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        drawEmbracingCoupleChars(elapsed, 1, extraZoom, 1);
+
+        const blackConsolidation = Math.max(0, (ease - 0.45) / 0.55);
+        if (blackConsolidation > 0.01) {
+          ctx.fillStyle = `rgba(2, 3, 8, ${(blackConsolidation * blackConsolidation).toFixed(3)})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      function wrapLetterText(paragraphs, maxWidth, fontSize) {
+        ctx.font = `400 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        const lines = [];
+
+        for (let p = 0; p < paragraphs.length; p++) {
+          const rawBlocks = paragraphs[p].split("\n");
+          for (let b = 0; b < rawBlocks.length; b++) {
+            const block = rawBlocks[b];
+            if (block.trim() === "") {
+              lines.push({ text: "", isSpacer: true });
+              continue;
+            }
+            const words = block.split(/\s+/);
+            let current = "";
+            for (let w = 0; w < words.length; w++) {
+              const testLine = current ? current + " " + words[w] : words[w];
+              if (ctx.measureText(testLine).width > maxWidth && current) {
+                lines.push({ text: current, isSpacer: false });
+                current = words[w];
+              } else {
+                current = testLine;
+              }
+            }
+            if (current) {
+              lines.push({ text: current, isSpacer: false });
+            }
+          }
+          if (p < paragraphs.length - 1) {
+            lines.push({ text: "", isSpacer: true });
+          }
+        }
+        return lines;
+      }
+
+      function drawAsciiFlame(elapsed, flameX, flameY, ignitionProgress) {
+        const ign = Math.max(0, Math.min(1, ignitionProgress));
+        const ignEase = ign * ign * (3 - 2 * ign);
+        if (ignEase <= 0.01) return;
+
+        const flicker = Math.sin(elapsed * 14) * 3.5 + Math.cos(elapsed * 23) * 1.8;
+        const tipX = flameX + flicker;
+        const tipY = flameY - 58 * ignEase;
+        const baseY = flameY + 26;
+
+        const glowRadius = 155 * ignEase + Math.sin(elapsed * 8) * 10;
+        const warmGlow = ctx.createRadialGradient(flameX, flameY - 12, 6, flameX, flameY - 12, glowRadius);
+        warmGlow.addColorStop(0, `rgba(255, 247, 205, ${(0.34 * ignEase).toFixed(3)})`);
+        warmGlow.addColorStop(0.32, `rgba(251, 146, 60, ${(0.22 * ignEase).toFixed(3)})`);
+        warmGlow.addColorStop(0.68, `rgba(220, 38, 38, ${(0.08 * ignEase).toFixed(3)})`);
+        warmGlow.addColorStop(1, "rgba(2, 3, 8, 0)");
+        ctx.fillStyle = warmGlow;
+        ctx.fillRect(0, 0, width, height);
+
+        const rows = 26;
+        const charStep = 7;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let r = 0; r < rows; r++) {
+          const v = r / (rows - 1);
+          if (v > ignEase) continue;
+
+          const rowY = tipY + v * (baseY - tipY);
+          const waveX = Math.sin(v * Math.PI * 1.8 - elapsed * 9) * (1 - v * 0.4) * 8;
+          const rowCenterX = flameX + waveX + flicker * (1 - v);
+
+          const widthProfile = Math.sin(Math.pow(v, 0.72) * Math.PI * 0.88) * (24 + v * 12);
+          const halfCols = Math.max(1, Math.floor(widthProfile / charStep));
+
+          for (let c = -halfCols; c <= halfCols; c++) {
+            const u = halfCols === 0 ? 0 : Math.abs(c) / halfCols;
+            if (u > 1.05) continue;
+
+            const px = rowCenterX + c * charStep;
+            const py = rowY + Math.cos(c * 0.8 + elapsed * 7) * 1.8;
+            const heat = Math.max(0, Math.min(1, (1 - u * 0.78) * (0.45 + v * 0.65)));
+
+            const glyphIdx = Math.min(
+              flameGlyphs.length - 1,
+              Math.floor((heat * 0.85 + Math.sin(r * 1.3 + c * 2.1 + elapsed * 12) * 0.15 + 0.15) * flameGlyphs.length * 0.5)
+            );
+            const ch = flameGlyphs[Math.max(0, glyphIdx)];
+
+            const hue = Math.floor(8 + heat * 38);
+            const sat = 98;
+            const light = Math.floor(42 + heat * 50);
+            const alpha = Math.min(1, (1 - u * 0.45) * ignEase * (0.82 + 0.18 * Math.sin(elapsed * 16 + r + c)));
+
+            ctx.font = `800 ${Math.max(9, charStep + 2)}px monospace`;
+            ctx.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${alpha.toFixed(2)})`;
+            ctx.fillText(ch, px, py);
+          }
+        }
+
+        for (let i = 0; i < flameSparks.length; i++) {
+          const sp = flameSparks[i];
+          const cycle = ((elapsed * (sp.riseSpeed / 95) + sp.phase) % 1);
+          const spAlpha = Math.sin(cycle * Math.PI) * ignEase * 0.85;
+          if (spAlpha <= 0.02) continue;
+
+          const sx = flameX + sp.offsetX * 0.55 + Math.sin(elapsed * sp.swayFreq + sp.phase) * sp.swayAmp;
+          const sy = tipY + 12 - cycle * 88;
+
+          ctx.font = `700 ${sp.size}px monospace`;
+          ctx.fillStyle = `hsla(36, 100%, 72%, ${spAlpha.toFixed(2)})`;
+          ctx.fillText(sp.glyph, sx, sy);
+        }
+      }
+
+      function drawFlameAndLetterScene(elapsed, sceneElapsed) {
+        ctx.fillStyle = "#020308";
+        ctx.fillRect(0, 0, width, height);
+
+        const igniteDuration = 1.35;
+        const moveLeftDuration = 1.15;
+        const ignitionProgress = Math.min(1, sceneElapsed / igniteDuration);
+
+        const moveRaw = Math.max(0, Math.min(1, (sceneElapsed - igniteDuration) / moveLeftDuration));
+        const moveEase = moveRaw * moveRaw * (3 - 2 * moveRaw);
+
+        const centerFlameX = width * 0.5;
+        const leftFlameX = Math.max(46, Math.min(width * 0.14, 92));
+        const flameX = centerFlameX + (leftFlameX - centerFlameX) * moveEase;
+        const flameY = height * 0.22;
+
+        drawAsciiFlame(elapsed, flameX, flameY, ignitionProgress);
+
+        const letterReveal = Math.max(0, Math.min(1, (sceneElapsed - (igniteDuration + moveLeftDuration * 0.45)) / 1.2));
+        if (letterReveal > 0.01) {
+          const lEase = letterReveal * letterReveal * (3 - 2 * letterReveal);
+          const cardLeft = Math.max(24, flameX + 34);
+          const cardRight = Math.min(width - 20, cardLeft + Math.min(width - cardLeft - 20, 620));
+          const cardW = Math.max(180, cardRight - cardLeft);
+          const cardTop = Math.max(22, height * 0.06);
+          const cardH = Math.min(height - cardTop - 68, height * 0.84);
+
+          const paperLight = ctx.createRadialGradient(
+            flameX + 25,
+            flameY,
+            12,
+            cardLeft + cardW * 0.45,
+            cardTop + cardH * 0.45,
+            Math.max(cardW, cardH) * 0.85
+          );
+          paperLight.addColorStop(0, `rgba(255, 237, 185, ${(0.16 * lEase).toFixed(3)})`);
+          paperLight.addColorStop(0.55, `rgba(251, 191, 36, ${(0.07 * lEase).toFixed(3)})`);
+          paperLight.addColorStop(1, "rgba(2, 3, 8, 0)");
+          ctx.fillStyle = paperLight;
+          ctx.fillRect(cardLeft - 12, cardTop - 12, cardW + 24, cardH + 24);
+
+          const borderCharSize = 10;
+          const stepB = 12;
+          ctx.font = `700 ${borderCharSize}px monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const borderAlpha = lEase * 0.55;
+          ctx.fillStyle = `rgba(253, 224, 71, ${borderAlpha.toFixed(2)})`;
+
+          for (let bx = cardLeft; bx <= cardLeft + cardW; bx += stepB) {
+            ctx.fillText("~", bx, cardTop);
+            ctx.fillText("~", bx, cardTop + cardH);
+          }
+          for (let by = cardTop + stepB; by < cardTop + cardH; by += stepB) {
+            ctx.fillText(":", cardLeft, by);
+            ctx.fillText(":", cardLeft + cardW, by);
+          }
+
+          const innerPadX = 16;
+          const innerPadY = 16;
+          const textMaxW = Math.max(120, cardW - innerPadX * 2);
+          const textMaxH = Math.max(120, cardH - innerPadY * 2);
+
+          let bodyFontSize = Math.max(10.5, Math.min(14.5, Math.floor(cardW / 34)));
+          let wrappedLines = wrapLetterText(LETTER_PARAGRAPHS, textMaxW, bodyFontSize);
+          let lineHeight = bodyFontSize * 1.32;
+
+          while (wrappedLines.length * lineHeight > textMaxH && bodyFontSize > 8.5) {
+            bodyFontSize -= 0.5;
+            wrappedLines = wrapLetterText(LETTER_PARAGRAPHS, textMaxW, bodyFontSize);
+            lineHeight = bodyFontSize * 1.28;
+          }
+
+          ctx.font = `500 ${bodyFontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+
+          const totalLines = wrappedLines.length;
+          for (let i = 0; i < totalLines; i++) {
+            const item = wrappedLines[i];
+            if (item.isSpacer) continue;
+
+            const lineProgress = Math.max(0, Math.min(1, (lEase * 1.35 - (i / Math.max(1, totalLines)) * 0.75) / 0.35));
+            if (lineProgress <= 0.01) continue;
+
+            const ly = cardTop + innerPadY + i * lineHeight + (1 - lineProgress) * 6;
+            const lx = cardLeft + innerPadX;
+            const flickerWarm = 0.92 + 0.08 * Math.sin(elapsed * 7 + i * 0.4);
+            const alpha = lineProgress * flickerWarm;
+
+            ctx.fillStyle = `rgba(254, 243, 199, ${alpha.toFixed(2)})`;
+            ctx.fillText(item.text, lx, ly);
+          }
+
+          if (lEase >= 0.85 && !actionBtn.classList.contains("visible")) {
+            actionBtn.textContent = "Volver a la flor";
+            actionBtn.classList.add("visible");
+          }
+        }
+      }
+
+      function drawInteractiveSea(now, elapsed, visibilityAlpha) {
+        if (visibilityAlpha <= 0.01) return;
+        const seaTop = height * 0.62;
+        const stepX = Math.max(10, Math.floor(width / 36));
+        const stepY = Math.max(11, Math.floor(height / 46));
+        const fontSize = Math.max(9, Math.min(14, Math.floor(width / 32)));
+
+        const seaGlow = ctx.createLinearGradient(0, seaTop - 25, 0, height);
+        seaGlow.addColorStop(0, "rgba(15, 23, 42, 0)");
+        seaGlow.addColorStop(0.35, `rgba(15, 76, 129, ${(0.18 * visibilityAlpha).toFixed(3)})`);
+        seaGlow.addColorStop(1, `rgba(6, 28, 56, ${(0.34 * visibilityAlpha).toFixed(3)})`);
+        ctx.fillStyle = seaGlow;
+        ctx.fillRect(0, seaTop - 25, width, height - seaTop + 25);
+
+        const activeRipples = [];
+        for (let r = 0; r < seaRipples.length; r++) {
+          const age = (now - seaRipples[r].born) / 1400;
+          if (age < 1) {
+            activeRipples.push({
+              x: seaRipples[r].x,
+              y: seaRipples[r].y,
+              age,
+              radius: age * seaRipples[r].maxRadius
+            });
+          }
+        }
+
+        ctx.font = `700 ${fontSize}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let y = seaTop; y < height - 8; y += stepY) {
+          const depthNorm = (y - seaTop) / Math.max(1, height - seaTop);
+          for (let x = stepX * 0.5; x < width; x += stepX) {
+            const wave1 = Math.sin(x * 0.022 + elapsed * 2.2 + depthNorm * 4) * 5;
+            const wave2 = Math.cos(x * 0.041 - elapsed * 1.6 + y * 0.03) * 3;
+
+            let rippleBoost = 0;
+            let rippleDy = 0;
+            for (let k = 0; k < activeRipples.length; k++) {
+              const rp = activeRipples[k];
+              const d = Math.hypot(x - rp.x, y - rp.y);
+              const band = Math.exp(-Math.pow((d - rp.radius) / 28, 2));
+              const falloff = 1 - rp.age;
+              const ringWave = Math.sin((d - rp.radius) * 0.16) * band * falloff;
+              rippleDy += ringWave * 11;
+              rippleBoost += Math.abs(ringWave) * falloff;
+            }
+
+            const px = x + wave2 * 0.6;
+            const py = y + wave1 + rippleDy;
+            const shimmer = 0.65 + 0.35 * Math.sin(x * 0.03 + elapsed * 3.1 + y * 0.05);
+
+            const moonReflection =
+              Math.exp(-Math.pow((x - width * 0.5) / (width * 0.18), 2)) *
+              (1 - depthNorm * 0.65) *
+              shimmer;
+
+            const glyphIdx = Math.min(
+              seaGlyphs.length - 1,
+              Math.max(0, Math.floor((shimmer * 0.6 + rippleBoost * 0.6) * seaGlyphs.length))
+            );
+            const ch = rippleBoost > 0.35 ? "*" : seaGlyphs[glyphIdx];
+
+            if (rippleBoost > 0.25) {
+              const alpha = Math.min(1, (0.6 + rippleBoost * 0.55) * visibilityAlpha);
+              ctx.fillStyle = `rgba(240, 249, 255, ${alpha.toFixed(2)})`;
+            } else if (moonReflection > 0.32) {
+              const light = Math.floor(72 + moonReflection * 26);
+              const alpha = Math.min(0.95, (0.45 + moonReflection * 0.45) * visibilityAlpha);
+              ctx.fillStyle = `hsla(210, 40%, ${light}%, ${alpha.toFixed(2)})`;
+            } else {
+              const light = Math.floor(46 + depthNorm * 22 + shimmer * 16);
+              const alpha = (0.42 + depthNorm * 0.32) * visibilityAlpha;
+              ctx.fillStyle = `hsla(202, 88%, ${light}%, ${alpha.toFixed(2)})`;
+            }
+
+            ctx.fillText(ch, px, py);
+          }
+        }
+
+        for (let m = seaFloatingMessages.length - 1; m >= 0; m--) {
+          const msg = seaFloatingMessages[m];
+          const t = (now - msg.born) / msg.duration;
+          if (t >= 1) {
+            seaFloatingMessages.splice(m, 1);
+            continue;
+          }
+          const fadeIn = Math.min(1, t / 0.18);
+          const fadeOut = 1 - Math.max(0, (t - 0.65) / 0.35);
+          const alpha = fadeIn * fadeOut * visibilityAlpha;
+          const floatY = msg.y - t * 28 + Math.sin(t * Math.PI * 2) * 3;
+          const floatX = msg.x + Math.cos(t * Math.PI * 2) * 5;
+
+          ctx.save();
+          ctx.font = `600 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
+          ctx.shadowBlur = 11;
+          ctx.fillStyle = `rgba(224, 242, 254, ${alpha.toFixed(2)})`;
+          ctx.fillText(msg.text, floatX, floatY);
+          ctx.restore();
+        }
+      }
+
+      function draw(now) {
+        const elapsed = (now - startTime) / 1000;
+        const phaseElapsed = (now - phaseStart) / 1000;
+
+        if (phase === "couple_zoom_black") {
+          const zoomDur = 1.9;
+          const zProg = Math.min(1, phaseElapsed / zoomDur);
+          drawCoupleZoomToBlack(elapsed, zProg);
+          if (zProg >= 1) {
+            phase = "flame_letter";
+            phaseStart = now;
+          }
+          requestAnimationFrame(draw);
+          return;
+        }
+
+        if (phase === "flame_letter") {
+          drawFlameAndLetterScene(elapsed, phaseElapsed);
+          requestAnimationFrame(draw);
+          return;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        const starBoost = phase === "solar_system" || phase === "solar_zoom_sun_earth" || phase === "interactive_sea" ? 1.25 : 1.0;
+
+        for (const s of stars) {
+          s.x += s.vx;
+          s.y += s.vy;
+          if (s.x < 0) s.x = width;
+          if (s.x > width) s.x = 0;
+          if (s.y < 0) s.y = height;
+          if (s.y > height) s.y = 0;
+
+          const twinkle = 0.55 + 0.45 * Math.sin(elapsed * 2.4 + s.phase);
+          const alpha = Math.min(0.95, s.alpha * twinkle * starBoost);
+
+          if (s.isSpark && twinkle > 0.72) {
+            ctx.strokeStyle = `rgba(224, 242, 254, ${(alpha * 0.75).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            const arm = s.r * 2.4;
+            ctx.beginPath();
+            ctx.moveTo(s.x - arm, s.y);
+            ctx.lineTo(s.x + arm, s.y);
+            ctx.moveTo(s.x, s.y - arm);
+            ctx.lineTo(s.x, s.y + arm);
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(219, 234, 254, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        const baseDim = Math.min(width, height);
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const fov = 3.2;
+        const cellSize = Math.max(7, Math.floor(baseDim / 74));
+        const occupied = new Set();
+        const projected = [];
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        if (phase === "flower") {
+          const bloomRaw = Math.min(1, elapsed / 2.8);
+          const bloom = 1 - Math.pow(1 - bloomRaw, 3);
+          const scale = baseDim * 0.37 * (0.45 + 0.55 * bloom);
+          flowerBounds = { cx, cy: cy - scale * 0.08, radius: scale * 0.95 };
+
+          const glow = ctx.createRadialGradient(cx, cy - scale * 0.25, scale * 0.05, cx, cy - scale * 0.1, scale * 1.15);
+          glow.addColorStop(0, "rgba(37, 99, 235, 0.18)");
+          glow.addColorStop(0.55, "rgba(14, 116, 144, 0.06)");
+          glow.addColorStop(1, "rgba(6, 8, 15, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, width, height);
+
+          const rotY = elapsed * 0.55 + Math.sin(elapsed * 0.7) * 0.22;
+          const tiltX = -0.24 + Math.sin(elapsed * 0.9) * 0.06;
+          const swayZ = Math.sin(elapsed * 1.1) * 0.045;
+
+          const cosY = Math.cos(rotY);
+          const sinY = Math.sin(rotY);
+          const cosX = Math.cos(tiltX);
+          const sinX = Math.sin(tiltX);
+          const cosZ = Math.cos(swayZ);
+          const sinZ = Math.sin(swayZ);
+
+          for (let i = 0; i < rosePoints.length; i++) {
+            const p = rosePoints[i];
+            if (bloom < p.order * 0.92) continue;
+
+            const openFactor = p.part === "petal" ? (0.45 + 0.55 * bloom) : 1;
+            let x = p.x * openFactor;
+            let y = p.y;
+            let z = p.z * openFactor;
+
+            const x0 = x * cosZ - y * sinZ;
+            const y0 = x * sinZ + y * cosZ;
+            x = x0;
+            y = y0;
+
+            const x1 = x * cosY - z * sinY;
+            const z1 = x * sinY + z * cosY;
+
+            const y2 = y * cosX - z1 * sinX;
+            const z2 = y * sinX + z1 * cosX;
+
+            const persp = fov / (fov + z2);
+            const sx = cx + x1 * scale * persp;
+            const sy = cy - y2 * scale * persp;
+
+            projected.push({
+              sx,
+              sy,
+              z: z2,
+              persp,
+              part: p.part,
+              intensity: p.intensity,
+              edge: p.edge,
+              order: p.order,
+              alpha: 1,
+              jitterX: 0,
+              jitterY: 0,
+              pulse: 1
+            });
+          }
+        }
+
+        if (phase === "disintegrating") {
+          let activeCount = 0;
+          for (let i = 0; i < disintegratingChars.length; i++) {
+            const dc = disintegratingChars[i];
+            const localT = (phaseElapsed - dc.delay) / dc.duration;
+
+            if (localT <= 0) {
+              activeCount++;
+              ctx.font = `600 ${dc.fontSize}px monospace`;
+              ctx.fillStyle = dc.color;
+              ctx.fillText(erosionGlyphs[dc.glyphIdx], dc.x, dc.y);
+              continue;
+            }
+
+            if (localT >= 1) continue;
+            activeCount++;
+
+            const swirlX = Math.sin(phaseElapsed * dc.driftFreq + dc.driftPhase) * dc.driftAmp;
+            const swirlY = Math.cos(phaseElapsed * dc.driftFreq * 0.85 + dc.driftPhase) * dc.driftAmp * 0.7;
+
+            dc.x += dc.vx + swirlX;
+            dc.y += dc.vy + swirlY;
+            dc.vx *= 0.975;
+            dc.vy = dc.vy * 0.98 - 0.012;
+
+            const erodedIdx = Math.max(
+              0,
+              Math.min(dc.glyphIdx, Math.floor(dc.glyphIdx * (1 - localT)))
+            );
+            const ch = erosionGlyphs[erodedIdx];
+
+            const fade = Math.pow(1 - localT, 1.45);
+            const dissolveFlicker = 0.75 + 0.25 * Math.sin(phaseElapsed * 18 + dc.driftPhase);
+            const alpha = Math.max(0, dc.baseAlpha * fade * dissolveFlicker);
+            const shrunkSize = Math.max(7, Math.round(dc.fontSize * (0.72 + 0.28 * (1 - localT))));
+
+            ctx.font = `600 ${shrunkSize}px monospace`;
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = dc.color;
+            ctx.fillText(ch, dc.x, dc.y);
+            ctx.globalAlpha = 1;
+          }
+
+          if (phaseElapsed > 1.25 || activeCount === 0) {
+            phase = "dance";
+            phaseStart = now;
+          }
+        }
+
+        if (phase === "dance") {
+          const scale = baseDim * 0.34;
+          const danceDuration = 3.2;
+          const progress = Math.min(1, phaseElapsed / danceDuration);
+          const eased = progress * progress * (3 - 2 * progress);
+          const orbitRadius = 0.85 * (1 - eased) + 0.14 * eased;
+          const orbitAngle = progress * Math.PI * 2.85;
+
+          const moonX = -Math.cos(orbitAngle) * orbitRadius + Math.sin(phaseElapsed * 3.4) * 0.035;
+          const moonY = Math.sin(orbitAngle) * orbitRadius * 0.62 + Math.cos(phaseElapsed * 2.9) * 0.035;
+          const moonZ = Math.sin(orbitAngle) * orbitRadius * 0.55;
+
+          const sunX = Math.cos(orbitAngle) * orbitRadius + Math.cos(phaseElapsed * 3.1) * 0.035;
+          const sunY = -Math.sin(orbitAngle) * orbitRadius * 0.62 + Math.sin(phaseElapsed * 3.7) * 0.035;
+          const sunZ = -Math.sin(orbitAngle) * orbitRadius * 0.55;
+
+          const mPersp = fov / (fov + moonZ);
+          const sPersp = fov / (fov + sunZ);
+          orbitTrail.push({
+            mx: cx + moonX * scale * mPersp,
+            my: cy - moonY * scale * mPersp,
+            sx: cx + sunX * scale * sPersp,
+            sy: cy - sunY * scale * sPersp,
+            born: now
+          });
+          if (orbitTrail.length > 44) orbitTrail.shift();
+
+          for (let tIdx = 0; tIdx < orbitTrail.length; tIdx++) {
+            const tr = orbitTrail[tIdx];
+            const age = (now - tr.born) / 950;
+            if (age >= 1) continue;
+            const trAlpha = (1 - age) * 0.48;
+            const waveTrailX = Math.sin(elapsed * 8 + tIdx * 0.6) * 4;
+            const waveTrailY = Math.cos(elapsed * 7 + tIdx * 0.6) * 4;
+            ctx.font = `700 ${Math.max(8, cellSize)}px monospace`;
+            ctx.fillStyle = `rgba(147, 197, 253, ${trAlpha.toFixed(2)})`;
+            ctx.fillText(moonGlyphs[(tIdx + Math.floor(elapsed * 6)) % moonGlyphs.length], tr.mx + waveTrailX, tr.my + waveTrailY);
+            ctx.fillStyle = `rgba(253, 224, 71, ${trAlpha.toFixed(2)})`;
+            ctx.fillText(sunGlyphs[(tIdx + Math.floor(elapsed * 6)) % sunGlyphs.length], tr.sx - waveTrailX, tr.sy - waveTrailY);
+          }
+
+          const mScreenX = cx + moonX * scale * mPersp;
+          const mScreenY = cy - moonY * scale * mPersp;
+          const sScreenX = cx + sunX * scale * sPersp;
+          const sScreenY = cy - sunY * scale * sPersp;
+
+          const mGlow = ctx.createRadialGradient(mScreenX, mScreenY, 4, mScreenX, mScreenY, scale * 0.85);
+          mGlow.addColorStop(0, "rgba(147, 197, 253, 0.28)");
+          mGlow.addColorStop(1, "rgba(147, 197, 253, 0)");
+          ctx.fillStyle = mGlow;
+          ctx.fillRect(0, 0, width, height);
+
+          const sGlow = ctx.createRadialGradient(sScreenX, sScreenY, 4, sScreenX, sScreenY, scale * 0.95);
+          sGlow.addColorStop(0, "rgba(251, 191, 36, 0.32)");
+          sGlow.addColorStop(1, "rgba(251, 146, 60, 0)");
+          ctx.fillStyle = sGlow;
+          ctx.fillRect(0, 0, width, height);
+
+          const moonRotY = phaseElapsed * 1.45;
+          const mCosY = Math.cos(moonRotY);
+          const mSinY = Math.sin(moonRotY);
+
+          for (let i = 0; i < moonPoints.length; i++) {
+            const p = moonPoints[i];
+            const breath = 1 + Math.sin(phaseElapsed * 5.2 + p.phase) * 0.06;
+            const x1 = (p.x * breath) * mCosY - (p.z * breath) * mSinY;
+            const z1 = (p.x * breath) * mSinY + (p.z * breath) * mCosY;
+            const px = x1 + moonX;
+            const py = p.y * breath + moonY;
+            const pz = z1 + moonZ;
+
+            const persp = fov / (fov + pz);
+            projected.push({
+              sx: cx + px * scale * persp,
+              sy: cy - py * scale * persp,
+              z: pz,
+              persp,
+              part: p.kind,
+              intensity: p.intensity,
+              edge: 0.6,
+              order: p.order,
+              alpha: 1,
+              jitterX: Math.cos(phaseElapsed * 6.5 + p.phase) * 3.2,
+              jitterY: Math.sin(phaseElapsed * 6.5 + p.phase) * 3.2,
+              pulse: 0.92 + 0.22 * Math.sin(phaseElapsed * 7 + p.phase)
+            });
+          }
+
+          const sunRotZ = -phaseElapsed * 1.35;
+          const sCosZ = Math.cos(sunRotZ);
+          const sSinZ = Math.sin(sunRotZ);
+
+          for (let i = 0; i < sunPoints.length; i++) {
+            const p = sunPoints[i];
+            const flare = 1 + Math.sin(phaseElapsed * 6.0 + p.phase) * 0.08;
+            const rx = (p.x * flare) * sCosZ - (p.y * flare) * sSinZ;
+            const ry = (p.x * flare) * sSinZ + (p.y * flare) * sCosZ;
+            const px = rx + sunX;
+            const py = ry + sunY;
+            const pz = p.z + sunZ;
+
+            const persp = fov / (fov + pz);
+            projected.push({
+              sx: cx + px * scale * persp,
+              sy: cy - py * scale * persp,
+              z: pz,
+              persp,
+              part: p.kind,
+              intensity: p.intensity,
+              edge: 0.7,
+              order: p.order,
+              alpha: 1,
+              jitterX: Math.sin(phaseElapsed * 7.2 + p.phase) * 3.6,
+              jitterY: Math.cos(phaseElapsed * 6.8 + p.phase) * 3.6,
+              pulse: 0.94 + 0.24 * Math.cos(phaseElapsed * 7.5 + p.phase)
+            });
+          }
+
+          if (progress >= 0.98 && !collisionTriggered) {
+            collisionTriggered = true;
+            collisionTime = now;
+            solarAssemblyChars = buildSolarSystemAssemblyChars(cx, cy);
+            phase = "solar_system";
+            phaseStart = now;
+            setTimeout(() => {
+              if (phase === "solar_system") {
+                actionBtn.textContent = "Zoom a Sol y Tierra";
+                actionBtn.classList.add("visible");
+              }
+            }, 2200);
+          }
+        }
+
+        if (phase === "solar_system") {
+          const sinceCollision = (now - collisionTime) / 1000;
+          const asmRatio = drawSolarAssemblyStep(sinceCollision, elapsed);
+          const fullSolarAlpha = Math.max(0, Math.min(1, (asmRatio - 0.55) / 0.45));
+
+          if (fullSolarAlpha > 0.01) {
+            drawSolarSystem(elapsed, "full", 1, fullSolarAlpha);
+          }
+        }
+
+        if (phase === "solar_zoom_sun_earth") {
+          const zoomDur = 1.6;
+          const zProg = Math.min(1, phaseElapsed / zoomDur);
+          drawSolarSystem(elapsed, "sun_earth", zProg, 1);
+        }
+
+        if (phase === "solar_zoom_earth_to_sea") {
+          const zoomDur = 2.15;
+          const zProg = Math.min(1, phaseElapsed / zoomDur);
+          const ease = zProg * zProg * (3 - 2 * zProg);
+
+          drawSolarSystem(elapsed, "earth_to_sea", zProg, 1 - ease * 0.72);
+          drawEarthOceanZoomApproach(elapsed, ease);
+
+          const seaReveal = Math.max(0, (ease - 0.55) / 0.45);
+          if (seaReveal > 0.01) {
+            drawDetailedWhiteMoon(now, elapsed, seaReveal, 1);
+            drawInteractiveSea(now, elapsed, seaReveal);
+          }
+
+          if (zProg >= 1) {
+            phase = "interactive_sea";
+            phaseStart = now;
+            spawnSeaRipple(cx, height * 0.78, now);
+            spawnSeaMessage(cx, height * 0.78, now);
+            actionBtn.textContent = "Zoom a la luna";
+            actionBtn.classList.add("visible");
+          }
+        }
+
+        if (phase === "interactive_sea") {
+          drawDetailedWhiteMoon(now, elapsed, 1, 1);
+          drawInteractiveSea(now, elapsed, 1);
+        }
+
+        if (phase === "moon_zoom") {
+          const zoomDuration = 2.6;
+          const zoomProgress = Math.min(1, phaseElapsed / zoomDuration);
+          drawMoonZoomScene(now, elapsed, zoomProgress);
+
+          if (zoomProgress >= 0.85 && !actionBtn.classList.contains("visible")) {
+            actionBtn.textContent = "Zoom a la pareja";
+            actionBtn.classList.add("visible");
+          }
+        }
+
+        if (phase === "flower" || phase === "dance") {
+          projected.sort((a, b) => b.z - a.z);
+          const capturedFlower = [];
+
+          for (let i = 0; i < projected.length; i++) {
+            const pt = projected[i];
+            const drawX = pt.sx + (pt.jitterX || 0);
+            const drawY = pt.sy + (pt.jitterY || 0);
+
+            const gx = Math.floor(drawX / cellSize);
+            const gy = Math.floor(drawY / cellSize);
+            const key = (gx * 73856093) ^ (gy * 19349663);
+
+            if (occupied.has(key)) continue;
+            occupied.add(key);
+
+            const pulseFactor = pt.pulse || 1;
+            const fontSize = Math.max(8, Math.round((cellSize + 1) * pt.persp * pulseFactor));
+            ctx.font = `600 ${fontSize}px monospace`;
+
+            const val = Math.max(0, Math.min(0.999, pt.intensity));
+            const depthFade = Math.max(0.38, Math.min(1.0, (1.45 - pt.z) * 0.72));
+
+            let ch = "·";
+            let fillStyle = "";
+            const alphaVal = pt.alpha * (0.68 + val * 0.32);
+
+            if (pt.part === "moon") {
+              const dynIdx = (Math.floor(val * moonGlyphs.length) + Math.floor(elapsed * 4 + i)) % moonGlyphs.length;
+              ch = moonGlyphs[dynIdx];
+              const light = Math.floor((52 + val * 40) * depthFade);
+              fillStyle = `hsla(210, 88%, ${light}%, ${alphaVal.toFixed(2)})`;
+            } else if (pt.part === "sunCore" || pt.part === "sunRay") {
+              const dynIdx = (Math.floor(val * sunGlyphs.length) + Math.floor(elapsed * 5 + i)) % sunGlyphs.length;
+              ch = sunGlyphs[dynIdx];
+              const hue = pt.part === "sunCore" ? 44 : 28;
+              const light = Math.floor((50 + val * 42) * depthFade);
+              fillStyle = `hsla(${hue}, 96%, ${light}%, ${alphaVal.toFixed(2)})`;
+            } else if (pt.part === "petal") {
+              ch = combinedGlyphs[Math.floor(val * combinedGlyphs.length)];
+              const hue = 216 - pt.order * 16 - pt.edge * 8;
+              const sat = 88 + pt.edge * 10;
+              const light = Math.floor((34 + val * 42) * depthFade + pt.edge * 8);
+              fillStyle = `hsla(${hue.toFixed(0)}, ${sat.toFixed(0)}%, ${light}%, ${(0.55 + val * 0.45).toFixed(2)})`;
+            } else if (pt.part === "vein" || pt.part === "thorn") {
+              ch = combinedGlyphs[Math.floor(val * combinedGlyphs.length)];
+              const light = Math.floor((48 + val * 30) * depthFade);
+              fillStyle = `hsla(138, 78%, ${light}%, 0.92)`;
+            } else {
+              ch = combinedGlyphs[Math.floor(val * combinedGlyphs.length)];
+              const hue = pt.part === "sepal" ? 148 : 142;
+              const light = Math.floor((28 + val * 34) * depthFade);
+              fillStyle = `hsla(${hue}, 74%, ${light}%, ${(0.55 + val * 0.42).toFixed(2)})`;
+            }
+
+            ctx.fillStyle = fillStyle;
+            ctx.fillText(ch, drawX, drawY);
+
+            if (phase === "flower") {
+              capturedFlower.push({
+                sx: drawX,
+                sy: drawY,
+                glyph: ch,
+                fontSize,
+                color: fillStyle,
+                alpha: 0.55 + val * 0.45
+              });
+            }
+          }
+
+          if (phase === "flower" && capturedFlower.length > 0) {
+            lastRenderedFlowerChars = capturedFlower;
+          }
+        }
+
+        const emberScale = baseDim * 0.36;
+        for (const em of embers) {
+          const a = em.angle + elapsed * em.speed;
+          const riseOffset = ((elapsed * em.rise + em.phase) % 1.8) - 0.9;
+          const ex = cx + Math.cos(a) * emberScale * em.dist;
+          const ey = cy - riseOffset * emberScale * 0.95;
+          const alpha = (1 - Math.abs(riseOffset) / 0.9) * (0.45 + 0.35 * Math.sin(elapsed * 4 + em.phase));
+
+          ctx.beginPath();
+          ctx.arc(ex, ey, em.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(125, 211, 252, ${Math.max(0, alpha).toFixed(3)})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
